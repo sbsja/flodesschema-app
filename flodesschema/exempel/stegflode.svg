@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="857" viewBox="0 0 1420 857" role="img" font-family='"Segoe UI", "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif'><title>Leverantörsfaktura, steg för steg</title><desc>Exempel med påhittat innehåll. Tre vanliga händelser och vad som händer med fakturan i varje steg.</desc>
+<rect x="0" y="0" width="1420" height="857" fill="#FFFFFF"/>
+<rect x="32" y="256" width="1356" height="26" rx="6" fill="#F7F6F2" stroke="none" stroke-width="1"/>
+<rect x="32" y="472" width="1356" height="26" rx="6" fill="#F7F6F2" stroke="none" stroke-width="1"/>
+<rect x="32" y="688" width="1356" height="26" rx="6" fill="#F7F6F2" stroke="none" stroke-width="1"/>
+<rect x="32" y="138" width="170" height="104" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="117" y="176.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#412402">Leverantören skickar</text>
+<text x="117" y="195.7" font-size="11.5" text-anchor="middle" fill="#633806">PDF till fakturaadressen</text>
+<text x="117" y="210.7" font-size="11.5" text-anchor="middle" fill="#633806">eller e-faktura</text>
+<rect x="229.6" y="138" width="170" height="104" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="314.6" y="176.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#412402">Inkorgen tar emot</text>
+<text x="314.6" y="195.7" font-size="11.5" text-anchor="middle" fill="#633806">Annat än PDF och e-faktura</text>
+<text x="314.6" y="210.7" font-size="11.5" text-anchor="middle" fill="#633806">stoppas</text>
+<rect x="427.2" y="138" width="170" height="104" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="512.2" y="176.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#412402">Tolkning</text>
+<text x="512.2" y="195.7" font-size="11.5" text-anchor="middle" fill="#633806">Belopp, datum och</text>
+<text x="512.2" y="210.7" font-size="11.5" text-anchor="middle" fill="#633806">leverantör läses av</text>
+<rect x="624.8" y="138" width="170" height="104" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="709.8" y="176.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#412402">Kontroll</text>
+<text x="709.8" y="195.7" font-size="11.5" text-anchor="middle" fill="#633806">Dubblett? Känd leverantör?</text>
+<text x="709.8" y="210.7" font-size="11.5" text-anchor="middle" fill="#633806">Rätt bankgiro?</text>
+<rect x="822.4" y="138" width="170" height="104" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="907.4" y="176.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#412402">Kontering föreslås</text>
+<text x="907.4" y="195.7" font-size="11.5" text-anchor="middle" fill="#633806">Utifrån leverantörens</text>
+<text x="907.4" y="210.7" font-size="11.5" text-anchor="middle" fill="#633806">tidigare fakturor</text>
+<rect x="1020" y="138" width="170" height="104" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="1105" y="176.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#412402">Väntar på attest</text>
+<text x="1105" y="195.7" font-size="11.5" text-anchor="middle" fill="#633806">Attestanten får en</text>
+<text x="1105" y="210.7" font-size="11.5" text-anchor="middle" fill="#633806">påminnelse</text>
+<rect x="32" y="354" width="170" height="104" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="117" y="399.9" font-size="13.5" text-anchor="middle" font-weight="600" fill="#26215C">Attestanten loggar in</text>
+<text x="117" y="419.2" font-size="11.5" text-anchor="middle" fill="#3C3489">Arbetskonto med tvåfaktor</text>
+<rect x="229.6" y="354" width="170" height="104" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="314.6" y="392.4" font-size="13.5" text-anchor="middle" font-weight="600" fill="#26215C">Öppnar fakturan</text>
+<text x="314.6" y="411.7" font-size="11.5" text-anchor="middle" fill="#3C3489">Ser bild, kontering och</text>
+<text x="314.6" y="426.7" font-size="11.5" text-anchor="middle" fill="#3C3489">tidigare fakturor</text>
+<rect x="427.2" y="354" width="170" height="104" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="512.2" y="392.4" font-size="13.5" text-anchor="middle" font-weight="600" fill="#26215C">Godkänner eller avslår</text>
+<text x="512.2" y="411.7" font-size="11.5" text-anchor="middle" fill="#3C3489">Avslag kräver en</text>
+<text x="512.2" y="426.7" font-size="11.5" text-anchor="middle" fill="#3C3489">kommentar</text>
+<rect x="624.8" y="354" width="170" height="104" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="709.8" y="392.4" font-size="13.5" text-anchor="middle" font-weight="600" fill="#26215C">Över beloppsgräns?</text>
+<text x="709.8" y="411.7" font-size="11.5" text-anchor="middle" fill="#3C3489">Över 50 000 kr krävs en</text>
+<text x="709.8" y="426.7" font-size="11.5" text-anchor="middle" fill="#3C3489">andra attest</text>
+<rect x="822.4" y="354" width="170" height="104" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="907.4" y="392.4" font-size="13.5" text-anchor="middle" font-weight="600" fill="#26215C">Klar för betalning</text>
+<text x="907.4" y="411.7" font-size="11.5" text-anchor="middle" fill="#3C3489">Hamnar i veckans</text>
+<text x="907.4" y="426.7" font-size="11.5" text-anchor="middle" fill="#3C3489">betalningsförslag</text>
+<rect x="32" y="570" width="170" height="104" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="117" y="615.9" font-size="13.5" text-anchor="middle" font-weight="600" fill="#042C53">Betalningsförslag</text>
+<text x="117" y="635.1" font-size="11.5" text-anchor="middle" fill="#0C447C">Skapas varje tisdag</text>
+<rect x="229.6" y="570" width="170" height="104" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="314.6" y="615.9" font-size="13.5" text-anchor="middle" font-weight="600" fill="#042C53">Två personer signerar</text>
+<text x="314.6" y="635.1" font-size="11.5" text-anchor="middle" fill="#0C447C">Ekonomichef och en till</text>
+<rect x="427.2" y="570" width="170" height="104" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="512.2" y="615.9" font-size="13.5" text-anchor="middle" font-weight="600" fill="#042C53">Betalfil till banken</text>
+<text x="512.2" y="635.1" font-size="11.5" text-anchor="middle" fill="#0C447C">Krypterad förbindelse</text>
+<rect x="624.8" y="570" width="170" height="104" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="709.8" y="615.9" font-size="13.5" text-anchor="middle" font-weight="600" fill="#042C53">Banken betalar</text>
+<text x="709.8" y="635.1" font-size="11.5" text-anchor="middle" fill="#0C447C">På förfallodagen</text>
+<rect x="822.4" y="570" width="170" height="104" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="907.4" y="608.4" font-size="13.5" text-anchor="middle" font-weight="600" fill="#042C53">Återrapport</text>
+<text x="907.4" y="627.6" font-size="11.5" text-anchor="middle" fill="#0C447C">Banken bekräftar varje</text>
+<text x="907.4" y="642.6" font-size="11.5" text-anchor="middle" fill="#0C447C">betalning</text>
+<rect x="1020" y="570" width="170" height="104" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="1105" y="615.9" font-size="13.5" text-anchor="middle" font-weight="600" fill="#042C53">Fakturan stängs</text>
+<text x="1105" y="635.1" font-size="11.5" text-anchor="middle" fill="#0C447C">Bokförs som betald</text>
+<rect x="1217.6" y="570" width="170" height="104" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="1302.6" y="615.9" font-size="13.5" text-anchor="middle" font-weight="600" fill="#042C53">Arkiv</text>
+<text x="1302.6" y="635.1" font-size="11.5" text-anchor="middle" fill="#0C447C">Sparas i sju år</text>
+<rect x="32" y="753" width="1356" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+<path d="M205 190 L218.8 190" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="226.6,190 216.8,194.9 216.8,185.1" fill="#B45309"/>
+<path d="M402.6 190 L416.4 190" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="424.2,190 414.4,194.9 414.4,185.1" fill="#B45309"/>
+<path d="M600.2 190 L614 190" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="621.8,190 612,194.9 612,185.1" fill="#B45309"/>
+<path d="M797.8 190 L811.6 190" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="819.4,190 809.6,194.9 809.6,185.1" fill="#B45309"/>
+<path d="M995.4 190 L1009.2 190" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="1017,190 1007.2,194.9 1007.2,185.1" fill="#B45309"/>
+<path d="M205 406 L218.8 406" fill="none" stroke="#534AB7" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="226.6,406 216.8,410.9 216.8,401.1" fill="#534AB7"/>
+<path d="M402.6 406 L416.4 406" fill="none" stroke="#534AB7" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="424.2,406 414.4,410.9 414.4,401.1" fill="#534AB7"/>
+<path d="M600.2 406 L614 406" fill="none" stroke="#534AB7" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="621.8,406 612,410.9 612,401.1" fill="#534AB7"/>
+<path d="M797.8 406 L811.6 406" fill="none" stroke="#534AB7" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="819.4,406 809.6,410.9 809.6,401.1" fill="#534AB7"/>
+<path d="M205 622 L218.8 622" fill="none" stroke="#185FA5" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="226.6,622 216.8,626.9 216.8,617.1" fill="#185FA5"/>
+<path d="M402.6 622 L416.4 622" fill="none" stroke="#185FA5" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="424.2,622 414.4,626.9 414.4,617.1" fill="#185FA5"/>
+<path d="M600.2 622 L614 622" fill="none" stroke="#185FA5" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="621.8,622 612,626.9 612,617.1" fill="#185FA5"/>
+<path d="M797.8 622 L811.6 622" fill="none" stroke="#185FA5" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="819.4,622 809.6,626.9 809.6,617.1" fill="#185FA5"/>
+<path d="M995.4 622 L1009.2 622" fill="none" stroke="#185FA5" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="1017,622 1007.2,626.9 1007.2,617.1" fill="#185FA5"/>
+<path d="M1193 622 L1206.8 622" fill="none" stroke="#185FA5" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="1214.6,622 1204.8,626.9 1204.8,617.1" fill="#185FA5"/>
+
+<text x="32" y="44" font-size="22" text-anchor="start" font-weight="600" fill="#2C2C2A">Leverantörsfaktura, steg för steg</text>
+<text x="32" y="67" font-size="13" text-anchor="start" fill="#5F5E5A">Exempel med påhittat innehåll. Tre vanliga händelser och vad som händer med fakturan i varje steg.</text>
+<text x="32" y="120" font-size="16" text-anchor="start" font-weight="600" fill="#B45309">A. Fakturan kommer in</text>
+<circle cx="34" cy="140" r="11" fill="#B45309"/>
+<text x="34" y="144.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">1</text>
+<circle cx="231.6" cy="140" r="11" fill="#B45309"/>
+<text x="231.6" y="144.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">2</text>
+<circle cx="429.2" cy="140" r="11" fill="#B45309"/>
+<text x="429.2" y="144.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">3</text>
+<circle cx="626.8" cy="140" r="11" fill="#B45309"/>
+<text x="626.8" y="144.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">4</text>
+<circle cx="824.4" cy="140" r="11" fill="#B45309"/>
+<text x="824.4" y="144.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">5</text>
+<circle cx="1022" cy="140" r="11" fill="#B45309"/>
+<text x="1022" y="144.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">6</text>
+<text x="44" y="273.5" font-size="12" text-anchor="start" fill="#444441">Data som rör sig: fakturan som fil och de avlästa uppgifterna. Inget betalas i det här skedet.</text>
+<text x="32" y="336" font-size="16" text-anchor="start" font-weight="600" fill="#534AB7">B. Fakturan attesteras</text>
+<circle cx="34" cy="356" r="11" fill="#534AB7"/>
+<text x="34" y="360.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">1</text>
+<circle cx="231.6" cy="356" r="11" fill="#534AB7"/>
+<text x="231.6" y="360.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">2</text>
+<circle cx="429.2" cy="356" r="11" fill="#534AB7"/>
+<text x="429.2" y="360.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">3</text>
+<circle cx="626.8" cy="356" r="11" fill="#534AB7"/>
+<text x="626.8" y="360.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">4</text>
+<circle cx="824.4" cy="356" r="11" fill="#534AB7"/>
+<text x="824.4" y="360.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">5</text>
+<text x="44" y="489.5" font-size="12" text-anchor="start" fill="#444441">Data som rör sig: ett beslut och vem som fattade det. Fakturan ligger kvar i systemet.</text>
+<text x="32" y="552" font-size="16" text-anchor="start" font-weight="600" fill="#185FA5">C. Fakturan betalas</text>
+<circle cx="34" cy="572" r="11" fill="#185FA5"/>
+<text x="34" y="576.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">1</text>
+<circle cx="231.6" cy="572" r="11" fill="#185FA5"/>
+<text x="231.6" y="576.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">2</text>
+<circle cx="429.2" cy="572" r="11" fill="#185FA5"/>
+<text x="429.2" y="576.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">3</text>
+<circle cx="626.8" cy="572" r="11" fill="#185FA5"/>
+<text x="626.8" y="576.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">4</text>
+<circle cx="824.4" cy="572" r="11" fill="#185FA5"/>
+<text x="824.4" y="576.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">5</text>
+<circle cx="1022" cy="572" r="11" fill="#185FA5"/>
+<text x="1022" y="576.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">6</text>
+<circle cx="1219.6" cy="572" r="11" fill="#185FA5"/>
+<text x="1219.6" y="576.5" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF">7</text>
+<text x="44" y="705.5" font-size="12" text-anchor="start" fill="#444441">Data som rör sig: betalfilen till banken och bankens bekräftelse tillbaka.</text>
+<text x="48" y="777" font-size="13" text-anchor="start" font-weight="600" fill="#2C2C2A">Attestloggen</text>
+<text x="48" y="795" font-size="12" text-anchor="start" fill="#5F5E5A">Varje steg ovan loggas: vem, vad, vilken faktura och när. Loggen kan inte ändras i efterhand.</text>
+</svg>

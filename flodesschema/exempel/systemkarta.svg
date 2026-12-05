@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="795" viewBox="0 0 1420 795" role="img" font-family='"Segoe UI", "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif'><title>Leverantörsfaktura, översikt: var fakturan finns och vilka vägar den tar</title><desc>Exempel med påhittat innehåll. Läget i dag, enligt rutinbeskrivningen 2026-01-15.</desc>
+<rect x="0" y="0" width="1420" height="795" fill="#FFFFFF"/>
+<rect x="612" y="120" width="500" height="450" rx="12" fill="#FAFAF7" stroke="#888780" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="628" y="144" font-size="12.5" text-anchor="start" font-weight="600" fill="#444441">Ekonomisystemet: molntjänst inom EU</text>
+<rect x="32" y="95" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#B4B2A9" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="132" y="117.8" font-size="13.5" text-anchor="middle" font-weight="600" fill="#2C2C2A">Inköpssystemet</text>
+<text x="132" y="137.1" font-size="11.5" text-anchor="middle" fill="#5F5E5A">Order och avtal</text>
+<rect x="32" y="190" width="200" height="90" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+<text x="132" y="221.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#2C2C2A">Attestant</text>
+<text x="132" y="240.6" font-size="11.5" text-anchor="middle" fill="#5F5E5A">Chef eller budgetansvarig,</text>
+<text x="132" y="255.6" font-size="11.5" text-anchor="middle" fill="#5F5E5A">i webbläsaren</text>
+<rect x="32" y="450" width="200" height="90" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+<text x="132" y="481.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#2C2C2A">Leverantör</text>
+<text x="132" y="500.6" font-size="11.5" text-anchor="middle" fill="#5F5E5A">Skickar faktura som</text>
+<text x="132" y="515.6" font-size="11.5" text-anchor="middle" fill="#5F5E5A">PDF eller e-faktura</text>
+<rect x="300" y="110" width="240" height="62" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="420" y="134.8" font-size="13.5" text-anchor="middle" font-weight="600" fill="#26215C">Personalkatalog</text>
+<text x="420" y="154.1" font-size="11.5" text-anchor="middle" fill="#3C3489">Vem som får attestera vad</text>
+<rect x="300" y="210" width="240" height="70" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="420" y="231.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#26215C">Företagets inloggning</text>
+<text x="420" y="250.6" font-size="11.5" text-anchor="middle" fill="#3C3489">Arbetskonto med tvåfaktor</text>
+<text x="420" y="265.6" font-size="11.5" text-anchor="middle" fill="#3C3489">Roll via grupper</text>
+<rect x="300" y="460" width="240" height="70" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="420" y="481.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#412402">Fakturainkorg</text>
+<text x="420" y="500.6" font-size="11.5" text-anchor="middle" fill="#633806">Tar emot PDF och e-faktura</text>
+<text x="420" y="515.6" font-size="11.5" text-anchor="middle" fill="#633806">Inget annat släpps in</text>
+<rect x="640" y="285" width="190" height="140" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="735" y="319.4" font-size="15" text-anchor="middle" font-weight="600" fill="#04342C">Fakturaflödet</text>
+<text x="735" y="338.7" font-size="11.5" text-anchor="middle" fill="#085041">Konterar och skickar</text>
+<text x="735" y="353.7" font-size="11.5" text-anchor="middle" fill="#085041">på attest</text>
+<text x="735" y="368.7" font-size="11.5" text-anchor="middle" fill="#085041"></text>
+<text x="735" y="383.7" font-size="11.5" text-anchor="middle" fill="#085041">Enda vägen in till</text>
+<text x="735" y="398.7" font-size="11.5" text-anchor="middle" fill="#085041">reskontran</text>
+<rect x="890" y="188" width="200" height="82" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="990" y="215.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#042C53">Leverantörsreskontra</text>
+<text x="990" y="234.6" font-size="11.5" text-anchor="middle" fill="#0C447C">Fakturor, konteringar,</text>
+<text x="990" y="249.6" font-size="11.5" text-anchor="middle" fill="#0C447C">attestlogg</text>
+<rect x="890" y="290" width="200" height="50" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="990" y="308.8" font-size="13.5" text-anchor="middle" font-weight="600" fill="#412402">Tolkning</text>
+<text x="990" y="328.1" font-size="11.5" text-anchor="middle" fill="#633806">Läser belopp och datum</text>
+<rect x="890" y="360" width="200" height="50" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="990" y="378.8" font-size="13.5" text-anchor="middle" font-weight="600" fill="#412402">Kontroll</text>
+<text x="990" y="398.1" font-size="11.5" text-anchor="middle" fill="#633806">Dubblett? Känd leverantör?</text>
+<rect x="890" y="430" width="200" height="50" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="990" y="448.8" font-size="13.5" text-anchor="middle" font-weight="600" fill="#042C53">Betalningsförslag</text>
+<text x="990" y="468.1" font-size="11.5" text-anchor="middle" fill="#0C447C">Attesterade fakturor</text>
+<rect x="890" y="508" width="200" height="46" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+<text x="990" y="524.7" font-size="12.5" text-anchor="middle" font-weight="600" fill="#2C2C2A">Arkiv</text>
+<text x="990" y="543.5" font-size="11" text-anchor="middle" fill="#5F5E5A">Sparas i sju år</text>
+<rect x="1178" y="210" width="210" height="84" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+<text x="1283" y="238.3" font-size="13.5" text-anchor="middle" font-weight="600" fill="#2C2C2A">E-post</text>
+<text x="1283" y="257.6" font-size="11.5" text-anchor="middle" fill="#5F5E5A">Påminnelse: ”faktura väntar”</text>
+<text x="1283" y="272.6" font-size="11.5" text-anchor="middle" fill="#5F5E5A">Aldrig belopp eller bilaga</text>
+<rect x="1178" y="420" width="210" height="70" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+<text x="1283" y="448.8" font-size="13.5" text-anchor="middle" font-weight="600" fill="#2C2C2A">Banken</text>
+<text x="1283" y="468.1" font-size="11.5" text-anchor="middle" fill="#5F5E5A">Betalar på förfallodagen</text>
+<path d="M132 153 L132 182.7" fill="none" stroke="#5F5E5A" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polygon points="132,190 127.3,180.7 136.7,180.7" fill="#5F5E5A"/>
+<path d="M232 495 L292.4 495" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="300,495 290.4,499.8 290.4,490.2" fill="#B45309"/>
+<path d="M540 495 L590 495 L590 405 L632.4 405" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="640,405 630.4,409.8 630.4,400.2" fill="#B45309"/>
+<path d="M239.6 245 L292.4 245" fill="none" stroke="#534AB7" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="300,245 290.4,249.8 290.4,240.2" fill="#534AB7"/>
+<polygon points="232,245 241.6,240.2 241.6,249.8" fill="#534AB7"/>
+<path d="M420 179.6 L420 202.4" fill="none" stroke="#534AB7" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="420,210 415.2,200.4 424.8,200.4" fill="#534AB7"/>
+<polygon points="420,172 424.8,181.6 415.2,181.6" fill="#534AB7"/>
+<path d="M540 245 L590 245 L590 312 L632.4 312" fill="none" stroke="#534AB7" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="640,312 630.4,316.8 630.4,307.2" fill="#534AB7"/>
+<path d="M132 288 L132 345 L632 345" fill="none" stroke="#0F6E56" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="640,345 630,350 630,340" fill="#0F6E56"/>
+<polygon points="132,280 137,290 127,290" fill="#0F6E56"/>
+<path d="M837.6 300 L860 300 L860 229 L882.4 229" fill="none" stroke="#185FA5" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="890,229 880.4,233.8 880.4,224.2" fill="#185FA5"/>
+<polygon points="830,300 839.6,295.2 839.6,304.8" fill="#185FA5"/>
+<path d="M830 322 L882.4 322" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="890,322 880.4,326.8 880.4,317.2" fill="#B45309"/>
+<path d="M990 340 L990 352.4" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="990,360 985.2,350.4 994.8,350.4" fill="#B45309"/>
+<path d="M990 410 L990 422.4" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="990,430 985.2,420.4 994.8,420.4" fill="#B45309"/>
+<path d="M890 455 L860 455 L860 400 L837.6 400" fill="none" stroke="#185FA5" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="830,400 839.6,395.2 839.6,404.8" fill="#185FA5"/>
+<path d="M1050 508 L1050 487.2" fill="none" stroke="#5F5E5A" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<polygon points="1050,480 1054.6,489.2 1045.4,489.2" fill="#5F5E5A"/>
+<path d="M735 285 L735 168 L1283 168 L1283 202.6" fill="none" stroke="#5F5E5A" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1283,210 1278.3,200.6 1287.7,200.6" fill="#5F5E5A"/>
+<path d="M1090 455 L1170.4 455" fill="none" stroke="#185FA5" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="1178,455 1168.4,459.8 1168.4,450.2" fill="#185FA5"/>
+<path d="M1283 490 L1283 595 L132 595 L132 547.5" fill="none" stroke="#B45309" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<polygon points="132,540 136.8,549.5 127.2,549.5" fill="#B45309"/>
+<text x="140" y="175.5" font-size="11.5" text-anchor="start" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">bara underlag</text>
+<text x="140" y="175.5" font-size="11.5" text-anchor="start" fill="#444441">bara underlag</text>
+<text x="266" y="489" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">1</text>
+<text x="266" y="489" font-size="12" text-anchor="middle" font-weight="600" fill="#B45309">1</text>
+<text x="598" y="466" font-size="11.5" text-anchor="start" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">2  faktura som fil</text>
+<text x="598" y="466" font-size="11.5" text-anchor="start" font-weight="600" fill="#B45309">2  faktura som fil</text>
+<text x="266" y="239" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">3</text>
+<text x="266" y="239" font-size="12" text-anchor="middle" font-weight="600" fill="#534AB7">3</text>
+<text x="598" y="268.5" font-size="11.5" text-anchor="start" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">4  identitet och roll</text>
+<text x="598" y="268.5" font-size="11.5" text-anchor="start" font-weight="600" fill="#534AB7">4  identitet och roll</text>
+<text x="386" y="339" font-size="11.5" text-anchor="middle" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">5  attest: godkänn eller avslå</text>
+<text x="386" y="339" font-size="11.5" text-anchor="middle" font-weight="600" fill="#0F6E56">5  attest: godkänn eller avslå</text>
+<text x="852" y="268.5" font-size="11.5" text-anchor="end" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">poster + logg</text>
+<text x="852" y="268.5" font-size="11.5" text-anchor="end" fill="#185FA5">poster + logg</text>
+<text x="860" y="316" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">6</text>
+<text x="860" y="316" font-size="12" text-anchor="middle" font-weight="600" fill="#B45309">6</text>
+<text x="998" y="424" font-size="11.5" text-anchor="start" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">7  bara godkända</text>
+<text x="998" y="424" font-size="11.5" text-anchor="start" font-weight="600" fill="#B45309">7  bara godkända</text>
+<text x="857" y="474" font-size="11.5" text-anchor="middle" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">hämtas</text>
+<text x="857" y="474" font-size="11.5" text-anchor="middle" fill="#185FA5">hämtas</text>
+<text x="1058" y="498" font-size="11.5" text-anchor="start" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">kopia</text>
+<text x="1058" y="498" font-size="11.5" text-anchor="start" fill="#444441">kopia</text>
+<text x="1009" y="162" font-size="11.5" text-anchor="middle" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">8  påminnelse utan innehåll</text>
+<text x="1009" y="162" font-size="11.5" text-anchor="middle" font-weight="600" fill="#444441">8  påminnelse utan innehåll</text>
+<text x="1134" y="449" font-size="12" text-anchor="middle" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">9</text>
+<text x="1134" y="449" font-size="12" text-anchor="middle" font-weight="600" fill="#185FA5">9</text>
+<text x="707.5" y="612" font-size="11.5" text-anchor="middle" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">10  betalning på förfallodagen</text>
+<text x="707.5" y="612" font-size="11.5" text-anchor="middle" font-weight="600" fill="#B45309">10  betalning på förfallodagen</text>
+<text x="32" y="44" font-size="22" text-anchor="start" font-weight="600" fill="#2C2C2A">Leverantörsfaktura, översikt: var fakturan finns och vilka vägar den tar</text>
+<text x="32" y="67" font-size="13" text-anchor="start" fill="#5F5E5A">Exempel med påhittat innehåll. Läget i dag, enligt rutinbeskrivningen 2026-01-15.</text>
+<line x1="32" y1="632.9" x2="1388" y2="632.9" stroke="#D3D1C7" stroke-width="1"/>
+<text x="32" y="654.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#B45309">1</text>
+<text x="66" y="654.9" font-size="12" text-anchor="start" fill="#444441">Leverantören skickar fakturan till en enda adress. Fakturor på papper skannas först.</text>
+<text x="32" y="678.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#B45309">2</text>
+<text x="66" y="678.9" font-size="12" text-anchor="start" fill="#444441">Inkorgen lämnar filen vidare. Annat än PDF och e-faktura stoppas här.</text>
+<text x="32" y="702.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#534AB7">3–4</text>
+<text x="66" y="702.9" font-size="12" text-anchor="start" fill="#444441">Attestanten loggar in med sitt arbetskonto. Flödet får veta vem det är och vilken roll.</text>
+<text x="32" y="726.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#0F6E56">5</text>
+<text x="66" y="726.9" font-size="12" text-anchor="start" fill="#444441">Attestanten ser fakturan i flödet och godkänner eller avslår den. Ingen fil lämnar systemet.</text>
+<text x="32" y="750.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#B45309">6–7</text>
+<text x="66" y="750.9" font-size="12" text-anchor="start" fill="#444441">Fakturan tolkas och kontrolleras. Bara godkända fakturor når betalningsförslaget.</text>
+<text x="710" y="654.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#2C2C2A">8</text>
+<text x="744" y="654.9" font-size="12" text-anchor="start" fill="#444441">Attestanten får ett mejl om att något väntar. Mejlet innehåller inga uppgifter om fakturan.</text>
+<text x="710" y="678.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#185FA5">9</text>
+<text x="744" y="678.9" font-size="12" text-anchor="start" fill="#444441">Betalfilen går till banken varje tisdag, signerad av två personer.</text>
+<text x="710" y="702.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#B45309">10</text>
+<text x="744" y="702.9" font-size="12" text-anchor="start" fill="#444441">Banken betalar leverantören på förfallodagen.</text>
+<text x="710" y="726.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#2C2C2A">Allt</text>
+<text x="744" y="726.9" font-size="12" text-anchor="start" fill="#444441">Varje steg skrivs i attestloggen i reskontran.</text>
+</svg>

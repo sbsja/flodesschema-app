@@ -1,0 +1,26 @@
+{
+  // A standard Wrangler config: `npx wrangler dev` runs the app locally.
+  // `vesence package publish .` checks it and bundles into worker/ (the build:
+  // don't edit it).
+  "name": "flodesschema",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-22",
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    // The Worker answers these; everything else is a static file.
+    "run_worker_first": ["/api/*", "/ws", "/mcp", "/d", "/d/*"],
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "CANVAS", "class_name": "Canvas" }],
+  },
+  // Every Durable Object class needs a migration that creates it. Never edit
+  // an applied migration; add a new tag for changes.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Canvas"] }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "migrations_dir": "migrations",
+    },
+  ],
+}

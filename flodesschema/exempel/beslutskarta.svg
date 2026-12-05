@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="696" viewBox="0 0 1460 696" role="img" font-family='"Segoe UI", "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif'><title>Nytt fakturaflöde: beslutskarta</title><desc>Exempel med påhittat innehåll. Läge 15 januari 2026. Ingenting är upphandlat.</desc>
+<rect x="0" y="0" width="1460" height="696" fill="#FFFFFF"/>
+
+<rect x="214" y="173" width="400" height="73" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<rect x="636" y="196.5" width="104.3" height="26" rx="13" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="1"/>
+<rect x="748.3" y="196.5" width="107.9" height="26" rx="13" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="1"/>
+<rect x="214" y="268" width="400" height="73" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<rect x="636" y="275" width="254.2" height="26" rx="13" fill="#FAECE7" stroke="#993C1D" stroke-width="1.4"/>
+<rect x="898.2" y="275" width="152.2" height="26" rx="13" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="1"/>
+<rect x="636" y="308" width="80" height="26" rx="13" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="1"/>
+<rect x="214" y="363" width="400" height="73" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<rect x="636" y="370" width="111.5" height="26" rx="13" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="1"/>
+<rect x="755.5" y="370" width="128.6" height="26" rx="13" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="1"/>
+<rect x="636" y="403" width="189.8" height="26" rx="13" fill="#FAECE7" stroke="#993C1D" stroke-width="1.4"/>
+<rect x="214" y="458" width="400" height="55" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<rect x="636" y="472.5" width="132.2" height="26" rx="13" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="1"/>
+<rect x="776.2" y="472.5" width="87.1" height="26" rx="13" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="1"/>
+<rect x="214" y="535" width="400" height="73" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<rect x="636" y="542" width="140.1" height="26" rx="13" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="1"/>
+<rect x="784.1" y="542" width="62.8" height="26" rx="13" fill="#F7F6F2" stroke="#B4B2A9" stroke-width="1"/>
+<rect x="636" y="575" width="225.6" height="26" rx="13" fill="#FAECE7" stroke="#993C1D" stroke-width="1.4"/>
+
+
+<text x="32" y="44" font-size="22" text-anchor="start" font-weight="600" fill="#2C2C2A">Nytt fakturaflöde: beslutskarta</text>
+<text x="32" y="67" font-size="13" text-anchor="start" fill="#5F5E5A">Exempel med påhittat innehåll. Läge 15 januari 2026. Ingenting är upphandlat.</text>
+<rect x="32" y="87" width="16" height="16" rx="4" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="55" y="100" font-size="12.5" text-anchor="start" fill="#2C2C2A">Beslutat av dig</text>
+<rect x="161.4" y="87" width="16" height="16" rx="4" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+<text x="184.4" y="100" font-size="12.5" text-anchor="start" fill="#2C2C2A">Förslag: planeras, men du har inte bekräftat</text>
+<rect x="456.2" y="87" width="16" height="16" rx="4" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+<text x="479.2" y="100" font-size="12.5" text-anchor="start" fill="#2C2C2A">Öppet: väntar på ditt svar</text>
+<rect x="645.8" y="86" width="20" height="18" rx="9" fill="#FAECE7" stroke="#993C1D" stroke-width="1.4"/>
+<polygon points="655.8,90 657.1,93.6 660.9,93.7 657.9,96.1 658.9,99.8 655.8,97.7 652.6,99.8 653.6,96.1 650.6,93.7 654.4,93.6" fill="#993C1D"/>
+<text x="672.8" y="100" font-size="12.5" text-anchor="start" fill="#2C2C2A">Alternativ som är värt att titta närmare på</text>
+<text x="32" y="137" font-size="11.5" text-anchor="start" font-weight="600" letter-spacing="0.6" fill="#5F5E5A">OMRÅDE</text>
+<text x="214" y="137" font-size="11.5" text-anchor="start" font-weight="600" letter-spacing="0.6" fill="#5F5E5A">PLANEN JUST NU</text>
+<text x="636" y="137" font-size="11.5" text-anchor="start" font-weight="600" letter-spacing="0.6" fill="#5F5E5A">ALTERNATIV SOM FINNS</text>
+<text x="1098" y="137" font-size="11.5" text-anchor="start" font-weight="600" letter-spacing="0.6" fill="#5F5E5A">BEDÖMNING</text>
+<line x1="32" y1="149" x2="1428" y2="149" stroke="#888780" stroke-width="1.2"/>
+<text x="32" y="193" font-size="14" text-anchor="start" font-weight="600" fill="#2C2C2A">1. Omfattning</text>
+<text x="228" y="194" font-size="10" text-anchor="start" font-weight="600" letter-spacing="0.5" fill="#0F6E56">BESLUTAT AV DIG</text>
+<text x="228" y="215" font-size="13.5" text-anchor="start" fill="#04342C">Bara leverantörsfakturor. Kundfakturor och utlägg hanteras</text>
+<text x="228" y="233" font-size="13.5" text-anchor="start" fill="#04342C">som i dag.</text>
+<text x="647" y="214" font-size="12.5" text-anchor="start" fill="#444441">Ta med utlägg</text>
+<text x="759.3" y="214" font-size="12.5" text-anchor="start" fill="#444441">Allt på en gång</text>
+<circle cx="1104" cy="197.8" r="5.5" fill="#0F6E56"/>
+<text x="1116" y="202.2" font-size="13" text-anchor="start" font-weight="600" fill="#0F6E56">Behåll</text>
+<text x="1098" y="220.8" font-size="12.5" text-anchor="start" fill="#444441">Ett flöde i taget gör det lättare att se vad som fungerar.</text>
+<line x1="32" y1="257" x2="1428" y2="257" stroke="#E4E2DA" stroke-width="1"/>
+<text x="32" y="288" font-size="14" text-anchor="start" font-weight="600" fill="#2C2C2A">2. Mottagning</text>
+<text x="228" y="289" font-size="10" text-anchor="start" font-weight="600" letter-spacing="0.5" fill="#534AB7">FÖRSLAG, PLANERAS MEN EJ BEKRÄFTAT</text>
+<text x="228" y="310" font-size="13.5" text-anchor="start" fill="#26215C">En fakturaadress för PDF och e-faktura via operatör. Papper</text>
+<text x="228" y="328" font-size="13.5" text-anchor="start" fill="#26215C">skannas av receptionen.</text>
+<polygon points="651,283 652.3,286.6 656.1,286.7 653.2,289.1 654.2,292.8 651,290.7 647.8,292.8 648.8,289.1 645.9,286.7 649.7,286.6" fill="#993C1D"/>
+<text x="661" y="292.5" font-size="12.5" text-anchor="start" font-weight="600" fill="#4A1B0C">Bara e-faktura från nya leverantörer</text>
+<text x="909.2" y="292.5" font-size="12.5" text-anchor="start" fill="#444441">Skanningstjänst utifrån</text>
+<text x="647" y="325.5" font-size="12.5" text-anchor="start" fill="#444441">Som i dag</text>
+<circle cx="1104" cy="284.2" r="5.5" fill="#C2410C"/>
+<text x="1116" y="288.8" font-size="13" text-anchor="start" font-weight="600" fill="#C2410C">Värt att ompröva</text>
+<text x="1098" y="307.2" font-size="12.5" text-anchor="start" fill="#444441">Papper och PDF kräver tolkning och ger flest fel. Ett krav</text>
+<text x="1098" y="324.2" font-size="12.5" text-anchor="start" fill="#444441">på e-faktura i nya avtal minskar arbetet år för år.</text>
+<line x1="32" y1="352" x2="1428" y2="352" stroke="#E4E2DA" stroke-width="1"/>
+<text x="32" y="383" font-size="14" text-anchor="start" font-weight="600" fill="#2C2C2A">3. Attestregler</text>
+<text x="228" y="384" font-size="10" text-anchor="start" font-weight="600" letter-spacing="0.5" fill="#854F0B">ÖPPET, VÄNTAR PÅ SVAR</text>
+<text x="228" y="405" font-size="13.5" text-anchor="start" fill="#412402">En attest upp till 50 000 kr, två däröver. Beloppsgränsen är</text>
+<text x="228" y="423" font-size="13.5" text-anchor="start" fill="#412402">inte bestämd.</text>
+<text x="647" y="387.5" font-size="12.5" text-anchor="start" fill="#444441">En attest för allt</text>
+<text x="766.5" y="387.5" font-size="12.5" text-anchor="start" fill="#444441">Två attester för allt</text>
+<polygon points="651,411 652.3,414.6 656.1,414.7 653.2,417.1 654.2,420.8 651,418.7 647.8,420.8 648.8,417.1 645.9,414.7 649.7,414.6" fill="#993C1D"/>
+<text x="661" y="420.5" font-size="12.5" text-anchor="start" font-weight="600" fill="#4A1B0C">Gräns per kostnadsställe</text>
+<circle cx="1104" cy="379.2" r="5.5" fill="#B45309"/>
+<text x="1116" y="383.8" font-size="13" text-anchor="start" font-weight="600" fill="#B45309">Behöver ditt svar</text>
+<text x="1098" y="402.2" font-size="12.5" text-anchor="start" fill="#444441">Gränsen styr hur mycket chefernas tid som går åt.</text>
+<text x="1098" y="419.2" font-size="12.5" text-anchor="start" fill="#444441">Bestäm den före upphandlingen.</text>
+<line x1="32" y1="447" x2="1428" y2="447" stroke="#E4E2DA" stroke-width="1"/>
+<text x="32" y="478" font-size="14" text-anchor="start" font-weight="600" fill="#2C2C2A">4. Betalning</text>
+<text x="228" y="479" font-size="10" text-anchor="start" font-weight="600" letter-spacing="0.5" fill="#0F6E56">BESLUTAT AV DIG</text>
+<text x="228" y="500" font-size="13.5" text-anchor="start" fill="#04342C">Betalfil en gång i veckan, signerad av två personer.</text>
+<text x="647" y="490" font-size="12.5" text-anchor="start" fill="#444441">Betalning varje dag</text>
+<text x="787.2" y="490" font-size="12.5" text-anchor="start" fill="#444441">En signatur</text>
+<circle cx="1104" cy="473.8" r="5.5" fill="#0F6E56"/>
+<text x="1116" y="478.2" font-size="13" text-anchor="start" font-weight="600" fill="#0F6E56">Behåll</text>
+<text x="1098" y="496.8" font-size="12.5" text-anchor="start" fill="#444441">Två signaturer är det viktigaste skyddet mot bedrägeri.</text>
+<line x1="32" y1="524" x2="1428" y2="524" stroke="#E4E2DA" stroke-width="1"/>
+<text x="32" y="555" font-size="14" text-anchor="start" font-weight="600" fill="#2C2C2A">5. Förvaltning och</text>
+<text x="32" y="575" font-size="14" text-anchor="start" font-weight="600" fill="#2C2C2A">support</text>
+<text x="228" y="556" font-size="10" text-anchor="start" font-weight="600" letter-spacing="0.5" fill="#854F0B">ÖPPET, VÄNTAR PÅ SVAR</text>
+<text x="228" y="577" font-size="13.5" text-anchor="start" fill="#412402">Ingen är utsedd att äga flödet efter införandet.</text>
+<text x="647" y="559.5" font-size="12.5" text-anchor="start" fill="#444441">Ekonomichefen äger</text>
+<text x="795.1" y="559.5" font-size="12.5" text-anchor="start" fill="#444441">IT äger</text>
+<polygon points="651,583 652.3,586.6 656.1,586.7 653.2,589.1 654.2,592.8 651,590.7 647.8,592.8 648.8,589.1 645.9,586.7 649.7,586.6" fill="#993C1D"/>
+<text x="661" y="592.5" font-size="12.5" text-anchor="start" font-weight="600" fill="#4A1B0C">Ekonomi äger, IT sköter driften</text>
+<circle cx="1104" cy="551.2" r="5.5" fill="#185FA5"/>
+<text x="1116" y="555.8" font-size="13" text-anchor="start" font-weight="600" fill="#185FA5">Avgörs av upphandlingen</text>
+<text x="1098" y="574.2" font-size="12.5" text-anchor="start" fill="#444441">Beror på om tjänsten köps som molntjänst eller drivs</text>
+<text x="1098" y="591.2" font-size="12.5" text-anchor="start" fill="#444441">själv.</text>
+<line x1="32" y1="619" x2="1428" y2="619" stroke="#E4E2DA" stroke-width="1"/>
+<text x="32" y="652" font-size="11.5" text-anchor="start" fill="#73726C">Källa: rutinbeskrivningen 2026-01-15 och mötet 2026-01-12. Bedömningarna i högra kolumnen är förslag.</text>
+</svg>

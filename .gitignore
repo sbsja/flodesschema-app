@@ -1,0 +1,5 @@
+node_modules/
+worker/
+.wrangler/
+worker-configuration.d.ts
+__pycache__/

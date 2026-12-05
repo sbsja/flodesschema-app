@@ -1,0 +1,479 @@
+import { DurableObject } from "cloudflare:workers";
+
+interface Env {
+  CANVAS: DurableObjectNamespace<Canvas>;
+  ASSETS: Fetcher;
+  DB: D1Database;
+  /** The organization's region ("eu" or "us"), set by Vesence when it
+   *  deploys the app; unset under `wrangler dev`, which has no regions. */
+  VESENCE_JURISDICTION?: "eu" | "us";
+}
+
+interface User {
+  id: string;
+  name: string;
+  actor: "user" | "agent";
+}
+
+/** The signed-in person, as Vesence's dispatcher passes them. Locally, under
+ *  `wrangler dev`, there is no dispatcher: a development identity is used. */
+function userOf(request: Request): User {
+  const h = request.headers;
+  const name = h.get("Vesence-User-Name");
+  return {
+    id: h.get("Vesence-User-Id") ?? "dev-user",
+    name: name ? decodeURIComponent(name) : "Developer",
+    actor: (h.get("Vesence-Actor") ?? "user") as "user" | "agent",
+  };
+}
+
+// ------------------------------------------------------------------ live canvas
+/** One per person: the open app windows of that person, as hibernating
+ *  WebSockets. It holds no data; it only tells the windows that a diagram was
+ *  drawn or removed, so they show it at once. */
+export class Canvas extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    // Answered without waking the object, so open windows cost nothing.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+  async fetch(_request: Request) {
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  async webSocketMessage() {}
+  async webSocketClose(ws: WebSocket, code: number) {
+    try {
+      ws.close(code === 1005 || code === 1006 ? 1000 : code);
+    } catch {}
+  }
+  /** Tells every open window; answers how many there are. */
+  async notify(message: unknown): Promise<number> {
+    let windows = 0;
+    for (const ws of this.ctx.getWebSockets()) {
+      try {
+        ws.send(JSON.stringify(message));
+        windows++;
+      } catch {}
+    }
+    return windows;
+  }
+}
+
+/** Durable Objects are created in the organization's region: Vesence refuses
+ *  to run one created anywhere else. */
+function canvasOf(env: Env, userId: string) {
+  const namespace = env.VESENCE_JURISDICTION
+    ? env.CANVAS.jurisdiction(env.VESENCE_JURISDICTION)
+    : env.CANVAS;
+  return namespace.get(namespace.idFromName(userId));
+}
+
+// ------------------------------------------------------------------- diagrams
+const MAX_SVG = 1_500_000;
+const MAX_SOURCE = 400_000;
+const KINDS = ["systemkarta", "stegflode", "beslutskarta"];
+
+class Refused extends Error {}
+
+/** "2 Dataflöde, översikt" → "2-dataflode-oversikt". */
+function slug(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+function unescapeXml(text: string): string {
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&amp;/g, "&");
+}
+
+async function gunzipBase64(value: string, limit: number, what: string): Promise<string> {
+  let bytes: Uint8Array;
+  try {
+    bytes = Uint8Array.from(atob(value.replace(/\s+/g, "")), (c) => c.charCodeAt(0));
+  } catch {
+    throw new Refused(`${what}: not valid base64.`);
+  }
+  try {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const reader = stream.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const { done, value: chunk } = await reader.read();
+      if (done) break;
+      size += chunk.byteLength;
+      if (size > limit) {
+        await reader.cancel();
+        throw new Refused(`${what}: larger than ${Math.round(limit / 1000)} kB.`);
+      }
+      chunks.push(chunk);
+    }
+    return await new Blob(chunks).text();
+  } catch (error) {
+    if (error instanceof Refused) throw error;
+    throw new Refused(`${what}: not valid gzip.`);
+  }
+}
+
+/** The picture is only ever shown as an image, where scripts do not run, but
+ *  refuse what a diagram from flowchart.py never contains anyway. */
+function checkSvg(svg: string) {
+  const start = svg.replace(/^﻿?\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*/, "");
+  if (!/^<svg[\s>]/i.test(start)) throw new Refused("svg: this is not an SVG picture (it must start with <svg).");
+  if (svg.length > MAX_SVG) throw new Refused(`svg: larger than ${MAX_SVG / 1000} kB.`);
+  if (/<script[\s>]|<foreignObject[\s>]|\son[a-z]+\s*=|javascript:/i.test(svg))
+    throw new Refused("svg: scripts, event handlers and foreignObject are not allowed in a diagram.");
+}
+
+interface Drawing {
+  name?: unknown;
+  title?: unknown;
+  kind?: unknown;
+  note?: unknown;
+  svg?: unknown;
+  svg_gz_b64?: unknown;
+  source?: unknown;
+  source_gz_b64?: unknown;
+}
+
+const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+/** Saves a drawing as the next version of its diagram and shows it in the
+ *  person's open windows. */
+async function saveDrawing(env: Env, user: User, input: Drawing) {
+  let svg = typeof input.svg === "string" ? input.svg : "";
+  if (!svg && text(input.svg_gz_b64)) svg = await gunzipBase64(text(input.svg_gz_b64), MAX_SVG, "svg_gz_b64");
+  if (!svg.trim()) throw new Refused("Give the picture as svg or svg_gz_b64.");
+  checkSvg(svg);
+
+  let source = typeof input.source === "string" ? input.source : "";
+  if (!source && text(input.source_gz_b64))
+    source = await gunzipBase64(text(input.source_gz_b64), MAX_SOURCE, "source_gz_b64");
+  if (source.length > MAX_SOURCE) throw new Refused(`source: larger than ${MAX_SOURCE / 1000} kB.`);
+
+  const root = svg.match(/<svg\b[^>]*>/i)?.[0] ?? "";
+  const dimension = (attribute: string) => {
+    const found = root.match(new RegExp(`\\s${attribute}=["']([\\d.]+)(px)?["']`));
+    return found ? Math.round(Number(found[1])) : null;
+  };
+  const viewBox = root.match(/\sviewBox=["']\s*[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+  const width = dimension("width") ?? (viewBox ? Math.round(Number(viewBox[1])) : null);
+  const height = dimension("height") ?? (viewBox ? Math.round(Number(viewBox[2])) : null);
+
+  const svgTitle = svg.match(/<title>([\s\S]*?)<\/title>/i)?.[1];
+  const title = (text(input.title) || (svgTitle ? unescapeXml(svgTitle).trim() : "") || text(input.name)).slice(0, 200);
+  const name = slug(text(input.name) || title);
+  if (!name) throw new Refused("name: give the diagram a short name, such as 2-dataflode-oversikt.");
+  const kind = KINDS.includes(text(input.kind)) ? text(input.kind) : null;
+  const note = text(input.note).slice(0, 300) || null;
+  const now = new Date().toISOString();
+
+  await env.DB.prepare(
+    `INSERT INTO diagrams (owner, name, title, kind, versions, created_at, updated_at)
+     VALUES (?1, ?2, ?3, ?4, 0, ?5, ?5) ON CONFLICT (owner, name) DO NOTHING`,
+  )
+    .bind(user.id, name, title || name, kind, now)
+    .run();
+  const diagram = await env.DB.prepare("SELECT id, versions, kind FROM diagrams WHERE owner = ?1 AND name = ?2")
+    .bind(user.id, name)
+    .first<{ id: number; versions: number; kind: string | null }>();
+  if (!diagram) throw new Error("diagram row missing after insert");
+  const version = diagram.versions + 1;
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO versions (diagram_id, n, svg, source, note, width, height, created_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+    ).bind(diagram.id, version, svg, source || null, note, width, height, now),
+    env.DB.prepare("UPDATE diagrams SET versions = ?2, title = ?3, kind = ?4, updated_at = ?5 WHERE id = ?1").bind(
+      diagram.id,
+      version,
+      title || name,
+      kind ?? diagram.kind,
+      now,
+    ),
+  ]);
+
+  const windows = await canvasOf(env, user.id).notify({ type: "drawn", name, version, title: title || name });
+  return { name, version, title: title || name, windows, hasSource: Boolean(source) };
+}
+
+async function listDiagrams(env: Env, user: User) {
+  const { results } = await env.DB.prepare(
+    `SELECT name, title, kind, versions, created_at, updated_at
+     FROM diagrams WHERE owner = ?1 AND versions > 0 ORDER BY updated_at DESC`,
+  )
+    .bind(user.id)
+    .all<{ name: string; title: string; kind: string | null; versions: number; created_at: string; updated_at: string }>();
+  return results;
+}
+
+async function diagramOf(env: Env, user: User, name: string) {
+  return env.DB.prepare(
+    "SELECT id, name, title, kind, versions, created_at, updated_at FROM diagrams WHERE owner = ?1 AND name = ?2",
+  )
+    .bind(user.id, name)
+    .first<{ id: number; name: string; title: string; kind: string | null; versions: number; created_at: string; updated_at: string }>();
+}
+
+async function deleteDiagram(env: Env, user: User, name: string): Promise<boolean> {
+  const diagram = await diagramOf(env, user, name);
+  if (!diagram) return false;
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM versions WHERE diagram_id = ?1").bind(diagram.id),
+    env.DB.prepare("DELETE FROM diagrams WHERE id = ?1").bind(diagram.id),
+  ]);
+  await canvasOf(env, user.id).notify({ type: "deleted", name });
+  return true;
+}
+
+// ------------------------------------------------------------------------ api
+const json = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+
+async function api(request: Request, env: Env, url: URL, user: User): Promise<Response> {
+  const path = url.pathname;
+  const get = request.method === "GET";
+
+  if (path === "/api/me" && get) return json({ id: user.id, name: user.name });
+  if (path === "/api/diagrams" && get) return json({ diagrams: await listDiagrams(env, user) });
+
+  // /api/diagrams/<name>/<version|latest>.<svg|py>: the picture, or its script.
+  const file = path.match(/^\/api\/diagrams\/([a-z0-9-]+)\/(\d+|latest)\.(svg|py)$/);
+  if (file && get) {
+    const diagram = await diagramOf(env, user, file[1]);
+    if (!diagram) return json({ error: "not found" }, 404);
+    const n = file[2] === "latest" ? diagram.versions : Number(file[2]);
+    const row = await env.DB.prepare("SELECT svg, source FROM versions WHERE diagram_id = ?1 AND n = ?2")
+      .bind(diagram.id, n)
+      .first<{ svg: string; source: string | null }>();
+    const body = row ? (file[3] === "svg" ? row.svg : row.source) : null;
+    if (body == null) return json({ error: "not found" }, 404);
+    const headers = new Headers({
+      "Content-Type": file[3] === "svg" ? "image/svg+xml; charset=utf-8" : "text/x-python; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      // A picture opened on its own stays a picture: nothing in it runs.
+      "Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+      // The address carries the version's time (?t=), so a version never changes.
+      "Cache-Control": url.searchParams.has("t") ? "private, max-age=31536000, immutable" : "no-store",
+    });
+    if (url.searchParams.has("download"))
+      headers.set("Content-Disposition", `attachment; filename="${diagram.name}.${file[3]}"`);
+    return new Response(body, { headers });
+  }
+
+  const one = path.match(/^\/api\/diagrams\/([a-z0-9-]+)$/);
+  if (one && get) {
+    const diagram = await diagramOf(env, user, one[1]);
+    if (!diagram) return json({ error: "not found" }, 404);
+    const { results } = await env.DB.prepare(
+      `SELECT n, note, width, height, created_at, source IS NOT NULL AS has_source
+       FROM versions WHERE diagram_id = ?1 ORDER BY n DESC`,
+    )
+      .bind(diagram.id)
+      .all();
+    const { id: _id, ...rest } = diagram;
+    return json({ ...rest, history: results });
+  }
+
+  const remove = path.match(/^\/api\/diagrams\/([a-z0-9-]+)\/delete$/);
+  if (remove && request.method === "POST") {
+    return (await deleteDiagram(env, user, remove[1])) ? json({ ok: true }) : json({ error: "not found" }, 404);
+  }
+
+  return json({ error: "not found" }, 404);
+}
+
+export default {
+  async fetch(request: Request, env: Env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    try {
+      if (path === "/ws") {
+        if (request.headers.get("Upgrade") !== "websocket") return new Response("expected a WebSocket", { status: 426 });
+        return canvasOf(env, userOf(request).id).fetch(request);
+      }
+      if (path === "/mcp") return mcp(request, env, url);
+      if (path.startsWith("/api/")) return api(request, env, url, userOf(request));
+      // /d/<name> is a diagram's page: the app, which reads the name itself.
+      if (path === "/d" || path.startsWith("/d/")) return env.ASSETS.fetch(new Request(new URL("/", url), request));
+      return env.ASSETS.fetch(request);
+    } catch (error) {
+      console.error(error);
+      return json({ error: "internal error" }, 500);
+    }
+  },
+} satisfies ExportedHandler<Env>;
+
+// ---------------------------------------------------------------- agent tools
+// A minimal stateless MCP server (Streamable HTTP, JSON responses). Vesence
+// signs each call in for the user; tool policies in manifest.json decide
+// which calls the user approves.
+
+const TOOLS = [
+  {
+    name: "show_diagram",
+    description:
+      "Visar en färdig bild i appen Flödesschema bredvid chatten, och sparar den där tillsammans med skriptet som ritade den. " +
+      "Samma name igen ger en ny version av samma bild. Bilden är SVG:n som flowchart.py skrev; skicka den som svg, eller " +
+      "gzip + base64 som svg_gz_b64 (visa.py i skillen flodesschema gör det åt dig). Svaret ger bildens länk och säger om appen är öppen.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: {
+          type: "string",
+          description: "Bildens korta namn, samma som filnamnet utan ändelse: 2-dataflode-oversikt. Återanvänd det när bilden ändras.",
+        },
+        title: { type: "string", description: "Rubriken som visas i appen. Utelämnas den används SVG:ns <title>." },
+        kind: { type: "string", enum: KINDS, description: "Bildtyp." },
+        note: { type: "string", description: "En kort rad om vad som är nytt i den här versionen, för versionslistan." },
+        svg: { type: "string", description: "SVG:n som text." },
+        svg_gz_b64: { type: "string", description: "SVG:n, gzip-packad och base64-kodad (i stället för svg)." },
+        source: { type: "string", description: "Python-skriptet som ritade bilden, så att den kan ändras senare." },
+        source_gz_b64: { type: "string", description: "Skriptet, gzip-packat och base64-kodat (i stället för source)." },
+      },
+      required: ["name"],
+    },
+  },
+  {
+    name: "list_diagrams",
+    description: "Listar användarens bilder i appen Flödesschema: namn, rubrik, typ, antal versioner och när de ändrades senast.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "get_diagram",
+    description:
+      "Hämtar en bild ur appen Flödesschema: rubrik, versioner och Python-skriptet som ritade den. Använd det när användaren vill ändra en bild som redan finns: " +
+      "utgå från skriptet, ändra, kör och visa bilden igen med samma name.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Bildens korta namn." },
+        version: { type: "integer", description: "En äldre version. Utelämnas den hämtas den senaste." },
+        include_svg: { type: "boolean", description: "Ta även med SVG:n som text (stor). Standard: nej." },
+      },
+      required: ["name"],
+    },
+  },
+  {
+    name: "delete_diagram",
+    description: "Tar bort en bild och alla dess versioner ur appen Flödesschema. Går inte att ångra.",
+    inputSchema: {
+      type: "object",
+      properties: { name: { type: "string", description: "Bildens korta namn." } },
+      required: ["name"],
+    },
+  },
+];
+
+/** The link that opens a page of the app in Vesence: app://<label>/<path>. */
+function linkOf(url: URL, path: string): string {
+  return url.hostname.endsWith(".vesence.app")
+    ? `app://${url.hostname.split(".")[0]}${path}`
+    : `${url.origin}${path}`;
+}
+
+async function callTool(env: Env, url: URL, user: User, name: string, args: Record<string, unknown>): Promise<string> {
+  switch (name) {
+    case "show_diagram": {
+      const saved = await saveDrawing(env, user, args);
+      const link = linkOf(url, `/d/${saved.name}`);
+      return [
+        `Sparad: "${saved.title}" (${saved.name}), version ${saved.version}.`,
+        `Länk: ${link}`,
+        saved.windows > 0
+          ? "Appen är öppen och visar bilden nu."
+          : `Appen är inte öppen hos användaren just nu. Öppna den bredvid chatten: desktop open ${link}`,
+        saved.hasSource ? "" : "Skriptet följde inte med: skicka source nästa gång, så kan bilden ändras senare.",
+      ]
+        .filter(Boolean)
+        .join("\n");
+    }
+    case "list_diagrams": {
+      const diagrams = await listDiagrams(env, user);
+      if (!diagrams.length) return "Inga bilder än.";
+      return diagrams
+        .map(
+          (d) =>
+            `${d.name} — ${d.title}${d.kind ? ` (${d.kind})` : ""} · ${d.versions} version${d.versions === 1 ? "" : "er"} · ändrad ${d.updated_at} · ${linkOf(url, `/d/${d.name}`)}`,
+        )
+        .join("\n");
+    }
+    case "get_diagram": {
+      const diagram = await diagramOf(env, user, slug(text(args.name)));
+      if (!diagram) throw new Refused(`Ingen bild heter "${text(args.name)}". list_diagrams visar vilka som finns.`);
+      const n = typeof args.version === "number" ? Math.trunc(args.version) : diagram.versions;
+      const row = await env.DB.prepare(
+        "SELECT svg, source, note, width, height, created_at FROM versions WHERE diagram_id = ?1 AND n = ?2",
+      )
+        .bind(diagram.id, n)
+        .first<{ svg: string; source: string | null; note: string | null; width: number | null; height: number | null; created_at: string }>();
+      if (!row) throw new Refused(`Bilden har ingen version ${n} (den har ${diagram.versions}).`);
+      return [
+        `${diagram.name} — ${diagram.title}${diagram.kind ? ` (${diagram.kind})` : ""}`,
+        `Version ${n} av ${diagram.versions}, ritad ${row.created_at}${row.width ? `, ${row.width} × ${row.height} px` : ""}${row.note ? `. ${row.note}` : ""}`,
+        `Länk: ${linkOf(url, `/d/${diagram.name}`)}`,
+        "",
+        row.source ? `Skriptet (Python):\n\n${row.source}` : "Inget skript är sparat för den här versionen.",
+        args.include_svg === true ? `\nSVG:\n\n${row.svg}` : "",
+      ].join("\n");
+    }
+    case "delete_diagram": {
+      const removed = await deleteDiagram(env, user, slug(text(args.name)));
+      if (!removed) throw new Refused(`Ingen bild heter "${text(args.name)}".`);
+      return `Borttagen: ${slug(text(args.name))}.`;
+    }
+    default:
+      throw new Refused(`unknown tool ${name}`);
+  }
+}
+
+async function mcp(request: Request, env: Env, url: URL): Promise<Response> {
+  if (request.method !== "POST") return new Response(null, { status: 405 });
+  const rpc = (await request.json()) as {
+    id?: number | string;
+    method: string;
+    params?: { name?: string; arguments?: Record<string, unknown> };
+  };
+  if (rpc.id === undefined) return new Response(null, { status: 202 }); // notification
+  const reply = (result: unknown) => Response.json({ jsonrpc: "2.0", id: rpc.id, result });
+  switch (rpc.method) {
+    case "initialize":
+      return reply({
+        protocolVersion: "2025-06-18",
+        capabilities: { tools: {} },
+        serverInfo: { name: "flodesschema", version: "1.0.0" },
+      });
+    case "ping":
+      return reply({});
+    case "tools/list":
+      return reply({ tools: TOOLS });
+    case "tools/call": {
+      const tool = rpc.params?.name ?? "";
+      if (!TOOLS.some((t) => t.name === tool))
+        return Response.json({ jsonrpc: "2.0", id: rpc.id, error: { code: -32602, message: "unknown tool" } });
+      try {
+        const result = await callTool(env, url, userOf(request), tool, rpc.params?.arguments ?? {});
+        return reply({ content: [{ type: "text", text: result }] });
+      } catch (error) {
+        if (!(error instanceof Refused)) console.error(error);
+        const message = error instanceof Refused ? error.message : "Something went wrong in the app. Try again.";
+        return reply({ content: [{ type: "text", text: message }], isError: true });
+      }
+    }
+    default:
+      return Response.json({ jsonrpc: "2.0", id: rpc.id, error: { code: -32601, message: "method not found" } });
+  }
+}

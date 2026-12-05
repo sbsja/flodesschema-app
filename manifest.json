@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "slug": "flodesschema",
+  "name": "Flödesschema",
+  "version": "1.0.0",
+  "description": "Ritar flödesscheman, systemkartor och beslutskartor i en lugn stil och visar dem i en app bredvid chatten.",
+  "category": "verktyg/bilder",
+  "icon": "icons/app.svg",
+  "deliverables": [
+    {
+      "id": "worker",
+      "type": "worker",
+      "name": "Flödesschema",
+      "wrangler": "worker/wrangler.jsonc"
+    },
+    {
+      "id": "canvas",
+      "type": "app",
+      "name": "Flödesschema",
+      "description": "Ritytan: här visas bilderna som Claude ritar när du ber om ett flödesschema i chatten.",
+      "source": "worker",
+      "icon": "icons/app.svg"
+    },
+    {
+      "id": "tools",
+      "type": "mcp",
+      "name": "Flödesschema: ritytan",
+      "description": "Visar en färdig bild (SVG från skillen flodesschema) i appen Flödesschema bredvid chatten, listar bilderna som finns där och hämtar skriptet till en bild som ska ändras.",
+      "command": "flodesschema",
+      "source": "worker",
+      "path": "/mcp",
+      "toolPolicy": {
+        "mode": "custom",
+        "tools": {
+          "show_diagram": "allowed",
+          "list_diagrams": "allowed",
+          "get_diagram": "allowed",
+          "delete_diagram": "approval_required"
+        }
+      }
+    },
+    {
+      "id": "flodesschema",
+      "type": "skill",
+      "name": "Flödesschema",
+      "description": "Ritar flödesscheman, dataflöden, systemkartor, processkartor och beslutskartor i en fast, lugn stil för läsare som inte är tekniker, och visar dem i appen Flödesschema bredvid chatten. Använd när användaren ber om ett flödesschema, flowchart, flow diagram, dataflöde, en processkarta, systemkarta, arkitekturskiss eller beslutskarta, vill se \"hur data rör sig\", \"vilka val som finns\" eller \"steg för steg\" som bild, ber om en ändring i en bild som redan visas i appen, eller ber om en bild i samma stil som en tidigare. Använd den i stället för Mermaid, Graphviz och liknande.",
+      "entry": "flodesschema/SKILL.md"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "types": "wrangler types",
+    "deploy": "vesence package publish ."
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

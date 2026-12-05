@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flödesschema</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app" class="app">
+  <aside id="sidebar" class="sidebar" aria-label="Bilder">
+    <div class="sidebar-head">
+      <span class="sidebar-title">Bilder</span>
+      <span id="count" class="count"></span>
+    </div>
+    <ul id="list" class="list"></ul>
+  </aside>
+
+  <main class="main">
+    <header class="bar">
+      <button id="toggle" class="icon-button" title="Visa eller dölj listan" aria-label="Visa eller dölj listan">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/></svg>
+      </button>
+      <div class="heading">
+        <h1 id="title">Flödesschema</h1>
+        <div id="meta" class="meta"></div>
+      </div>
+      <div id="tools" class="tools" hidden>
+        <select id="version" class="select" title="Version" aria-label="Version"></select>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button id="zoom-out" class="icon-button" title="Zooma ut (− eller Ctrl + mushjul)" aria-label="Zooma ut">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg>
+          </button>
+          <button id="zoom-level" class="zoom-level" title="Visa i full storlek (1)">100 %</button>
+          <button id="zoom-in" class="icon-button" title="Zooma in (+ eller Ctrl + mushjul)" aria-label="Zooma in">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg>
+          </button>
+        </div>
+        <button id="fit-width" class="text-button" title="Anpassa till bredden (B)">Bredd</button>
+        <button id="fit-whole" class="text-button" title="Visa hela bilden (0)">Hela</button>
+        <div class="menu">
+          <button id="save" class="text-button primary" aria-haspopup="true" aria-expanded="false">Ladda ner</button>
+          <div id="save-menu" class="menu-list" hidden>
+            <a id="save-png" href="#" role="button">Bild (PNG)</a>
+            <a id="save-svg" href="#" download>Vektorbild (SVG)</a>
+            <a id="save-py" href="#" download>Skriptet (Python)</a>
+          </div>
+        </div>
+      </div>
+      <span id="live" class="live" title="Ansluter…"></span>
+    </header>
+
+    <div id="stage" class="stage" tabindex="0" aria-label="Rityta">
+      <div id="sheet" class="sheet" hidden><img id="image" alt="" draggable="false"></div>
+
+      <div id="empty" class="empty" hidden>
+        <svg class="empty-art" viewBox="0 0 220 120" aria-hidden="true">
+          <rect x="6" y="14" width="64" height="38" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.6"/>
+          <rect x="150" y="14" width="64" height="38" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.6"/>
+          <rect x="150" y="76" width="64" height="38" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.6"/>
+          <path d="M70 33h74M182 52v18" fill="none" stroke="#5F5E5A" stroke-width="1.6"/>
+          <path d="M138 28l7 5-7 5M177 64l5 7 5-7" fill="none" stroke="#5F5E5A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="107" cy="33" r="9" fill="#fff" stroke="#5F5E5A" stroke-width="1.4"/>
+          <text x="107" y="37" font-size="11" font-weight="600" text-anchor="middle" fill="#2C2C2A">1</text>
+        </svg>
+        <h2>Här ritas dina flödesscheman</h2>
+        <p>Skriv i chatten bredvid vad du vill se. Claude ritar bilden och den visas här när den är klar. Be om en ändring, så ritas den om.</p>
+        <div class="examples">
+          <div class="examples-title">Till exempel</div>
+          <button class="example" data-kind="Systemkarta">Rita en systemkarta över hur en leverantörsfaktura går från inkorgen till betalning.</button>
+          <button class="example" data-kind="Stegflöde">Rita steg för steg vad som händer när en ny klient loggar in första gången.</button>
+          <button class="example" data-kind="Beslutskarta">Gör en beslutskarta över valen i det här dokumentet: vad är bestämt och vad är öppet?</button>
+        </div>
+      </div>
+
+      <div id="older" class="older" hidden>
+        <span id="older-text"></span>
+        <button id="older-latest" class="link">Visa senaste</button>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+  </main>
+</div>
+<script src="/app.js" defer></script>
+</body>
+</html>
