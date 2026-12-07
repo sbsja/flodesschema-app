@@ -3,3 +3,6 @@ worker/
 .wrangler/
 worker-configuration.d.ts
 __pycache__/
+
+# Standalone mode: local settings and secrets
+.env.standalone

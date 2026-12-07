@@ -3,10 +3,16 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "dev:standalone": "wrangler dev --config wrangler.standalone.jsonc --env-file .env.standalone",
+    "mock-entra": "node scripts/mock-entra.mjs",
     "types": "wrangler types",
-    "deploy": "vesence package publish ."
+    "deploy": "vesence package publish .",
+    "deploy:standalone": "wrangler deploy --config wrangler.standalone.jsonc"
   },
   "devDependencies": {
     "wrangler": "^4"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.4.0"
   }
 }

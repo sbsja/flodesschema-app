@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
+import { standalone, type StandaloneEnv } from "./standalone";
 
-interface Env {
+interface Env extends StandaloneEnv {
   CANVAS: DurableObjectNamespace<Canvas>;
   ASSETS: Fetcher;
   DB: D1Database;
@@ -396,20 +397,32 @@ async function api(request: Request, env: Env, url: URL, user: User): Promise<Re
   return json({ error: "not found" }, 404);
 }
 
+/** The app's own routes, for a person who is already signed in. */
+async function app(request: Request, env: Env, url: URL, user: User): Promise<Response> {
+  const path = url.pathname;
+  if (path === "/ws") {
+    if (request.headers.get("Upgrade") !== "websocket") return new Response("expected a WebSocket", { status: 426 });
+    return canvasOf(env, user.id).fetch(request);
+  }
+  if (path.startsWith("/api/")) return api(request, env, url, user);
+  // /d/<name> is a diagram's page: the app, which reads the name itself.
+  if (path === "/d" || path.startsWith("/d/")) return env.ASSETS.fetch(new Request(new URL("/", url), request));
+  return env.ASSETS.fetch(request);
+}
+
 export default {
-  async fetch(request: Request, env: Env) {
-    const url = new URL(request.url);
-    const path = url.pathname;
+  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     try {
-      if (path === "/ws") {
-        if (request.headers.get("Upgrade") !== "websocket") return new Response("expected a WebSocket", { status: 426 });
-        return canvasOf(env, userOf(request).id).fetch(request);
-      }
-      if (path === "/mcp") return mcp(request, env, url);
-      if (path.startsWith("/api/")) return api(request, env, url, userOf(request));
-      // /d/<name> is a diagram's page: the app, which reads the name itself.
-      if (path === "/d" || path.startsWith("/d/")) return env.ASSETS.fetch(new Request(new URL("/", url), request));
-      return env.ASSETS.fetch(request);
+      // Standalone: its own address and Microsoft sign-in (see standalone.ts).
+      if (env.APP_URL)
+        return await standalone(request, env, ctx, {
+          app: (request, env, url, person) => app(request, env, url, { ...person, actor: "user" }),
+          mcp: (request, env, url, person) => mcp(request, env, url, { ...person, actor: "agent" }),
+        });
+      // Vesence: its dispatcher has signed the person in.
+      const url = new URL(request.url);
+      if (url.pathname === "/mcp") return await mcp(request, env, url, userOf(request));
+      return await app(request, env, url, userOf(request));
     } catch (error) {
       console.error(error);
       return json({ error: "internal error" }, 500);
@@ -419,8 +432,9 @@ export default {
 
 // ---------------------------------------------------------------- agent tools
 // A minimal stateless MCP server (Streamable HTTP, JSON responses). Vesence
-// signs each call in for the user; tool policies in manifest.json decide
-// which calls the user approves.
+// signs each call in for the user, and tool policies in manifest.json decide
+// which calls the user approves. Standalone, the caller's OAuth token says who
+// the user is (standalone.ts).
 
 const TOOLS = [
   {
@@ -495,7 +509,9 @@ async function callTool(env: Env, url: URL, user: User, name: string, args: Reco
         `Länk: ${link}`,
         saved.windows > 0
           ? "Appen är öppen och visar bilden nu."
-          : `Appen är inte öppen hos användaren just nu. Öppna den bredvid chatten: desktop open ${link}`,
+          : link.startsWith("app://")
+            ? `Appen är inte öppen hos användaren just nu. Öppna den bredvid chatten: desktop open ${link}`
+            : `Appen är inte öppen hos användaren just nu. Ge användaren länken så att de kan öppna den i webbläsaren: ${link}`,
         saved.hasSource ? "" : "Skriptet följde inte med: skicka source nästa gång, så kan bilden ändras senare.",
       ]
         .filter(Boolean)
@@ -555,7 +571,7 @@ async function callTool(env: Env, url: URL, user: User, name: string, args: Reco
   }
 }
 
-async function mcp(request: Request, env: Env, url: URL): Promise<Response> {
+async function mcp(request: Request, env: Env, url: URL, user: User): Promise<Response> {
   if (request.method !== "POST") return new Response(null, { status: 405 });
   const rpc = (await request.json()) as {
     id?: number | string;
@@ -580,7 +596,7 @@ async function mcp(request: Request, env: Env, url: URL): Promise<Response> {
       if (!TOOLS.some((t) => t.name === tool))
         return Response.json({ jsonrpc: "2.0", id: rpc.id, error: { code: -32602, message: "unknown tool" } });
       try {
-        const result = await callTool(env, url, userOf(request), tool, rpc.params?.arguments ?? {});
+        const result = await callTool(env, url, user, tool, rpc.params?.arguments ?? {});
         return reply({ content: [{ type: "text", text: result }] });
       } catch (error) {
         if (!(error instanceof Refused)) console.error(error);

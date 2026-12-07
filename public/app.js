@@ -35,6 +35,8 @@ let drawToken = 0;
 // ------------------------------------------------------------------- helpers
 async function getJson(path) {
   const response = await fetch(path, { headers: { Accept: "application/json" } });
+  // Standalone (outside Vesence) the sign-in can run out: reloading signs in again.
+  if (response.status === 401) location.reload();
   if (!response.ok) throw Object.assign(new Error(`${path}: ${response.status}`), { status: response.status });
   return response.json();
 }

@@ -1,0 +1,42 @@
+{
+  // Standalone mode: the same app on its own address, with Microsoft sign-in,
+  // so that Claude, Codex and Microsoft 365 Copilot can reach it. Vesence
+  // uses wrangler.jsonc and is not affected by this file.
+  //
+  //   Locally:  npm run dev:standalone   (settings in .env.standalone)
+  //   Publish:  npm run deploy:standalone
+  //
+  // See "Fristående läge" in README.md.
+  "name": "flodesschema",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-22",
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    // Every request reaches the Worker first: it decides what needs sign-in.
+    "run_worker_first": true,
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "CANVAS", "class_name": "Canvas" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Canvas"] }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flodesschema",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Sign-in grants and tokens for MCP clients.
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  "vars": {
+    // Fill these in before publishing (see README). Locally, .env.standalone
+    // overrides them.
+    "APP_URL": "https://flodesschema.example.workers.dev",
+    "ENTRA_TENANT_ID": "00000000-0000-0000-0000-000000000000",
+    "ENTRA_CLIENT_ID": "00000000-0000-0000-0000-000000000000",
+  },
+  // Secrets, set with `npx wrangler secret put <NAME> --config wrangler.standalone.jsonc`:
+  //   ENTRA_CLIENT_SECRET  the app registration's client secret
+  //   SESSION_SECRET       at least 32 random characters
+}
