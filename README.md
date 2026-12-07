@@ -91,6 +91,14 @@ npm run dev:standalone      # i en annan: http://localhost:8787
 
 `.env.standalone` checkas aldrig in.
 
+**Claude Code mot den lokala appen.** Claude-appen på datorn öppnar inte inloggningssidan när adressen är `http://localhost`, så inloggningen via `/mcp` kommer aldrig i gång. Lokalt kan Claude Code i stället använda en fast nyckel. Sätt `LOCAL_MCP_TOKEN` (minst 32 slumpmässiga tecken) och `LOCAL_MCP_USER` (testpersonen du loggar in som i webbläsaren) i `.env.standalone`, och lägg in servern med nyckeln:
+
+```
+claude mcp add --transport http --scope user flodesschema http://localhost:8787/mcp --header "Authorization: Bearer <LOCAL_MCP_TOKEN>"
+```
+
+Nyckeln fungerar bara när `APP_URL` och anropet går till den egna datorn (`localhost`). Sätt den aldrig i en publicerad app.
+
 ### Publicera
 
 1. **Registrera appen i Entra ID** (Microsoft Entra admin center → App registrations → New registration):

@@ -38,6 +38,16 @@ export interface StandaloneEnv {
   ENTRA_AUTHORITY?: string;
   /** Secret: at least 32 random characters; signs the session cookies. */
   SESSION_SECRET?: string;
+  /**
+   * Only on your own computer (APP_URL on localhost): a key of at least 32
+   * characters that lets an MCP client reach /mcp without the OAuth sign-in,
+   * sent as "Authorization: Bearer <key>". Never set it for a published app.
+   */
+  LOCAL_MCP_TOKEN?: string;
+  /** The user id the local key acts as, e.g. the test person you sign in as in the browser. */
+  LOCAL_MCP_USER?: string;
+  /** That person's name. */
+  LOCAL_MCP_NAME?: string;
   /** Grants, tokens and registered clients of the authorization server. */
   OAUTH_KV?: KVNamespace;
   /** Set by OAuthProvider for its default handler. */
@@ -108,14 +118,39 @@ export async function standalone<E extends StandaloneEnv>(
   if (provider?.origin !== settings.origin) {
     provider = { origin: settings.origin, handler: new OAuthProvider<StandaloneEnv>(optionsOf(settings, routes)) };
   }
+  const url = new URL(request.url);
+  // On your own computer, Claude Code can use a fixed key instead of the sign-in:
+  // the Claude desktop app does not open a sign-in page on an http:// address.
+  const local = localPerson(request, env, settings, url);
+  if (local) return routes.mcp(request, env, url, local);
   // RFC 9728 metadata for /mcp is served at /.well-known/oauth-protected-resource/mcp.
   // Microsoft 365 Copilot looks for it at the root, so answer there the same.
-  const url = new URL(request.url);
   if (url.pathname === "/.well-known/oauth-protected-resource") {
     url.pathname += "/mcp";
     request = new Request(url, request);
   }
   return provider.handler.fetch(request, env, ctx);
+}
+
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/** The person a request to /mcp acts as with the local key (LOCAL_MCP_TOKEN), or null. */
+function localPerson(request: Request, env: StandaloneEnv, settings: Settings, url: URL): Person | null {
+  const key = env.LOCAL_MCP_TOKEN?.trim();
+  const id = env.LOCAL_MCP_USER?.trim();
+  if (!key || key.length < 32 || !id) return null;
+  if (url.pathname !== "/mcp" || !LOOPBACK.has(new URL(settings.origin).hostname)) return null;
+  if (!LOOPBACK.has(url.hostname)) return null;
+  const sent = request.headers.get("Authorization")?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() ?? "";
+  if (!sameText(sent, key)) return null;
+  return { id, name: env.LOCAL_MCP_NAME?.trim() || "Lokal användare" };
+}
+
+function sameText(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
 function optionsOf<E extends StandaloneEnv>(settings: Settings, routes: AppRoutes<E>): OAuthProviderOptions<StandaloneEnv> {
