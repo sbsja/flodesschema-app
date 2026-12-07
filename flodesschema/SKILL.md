@@ -65,7 +65,7 @@ Har du appens verktyg direkt, `draw_diagram`, `show_diagram`, `list_diagrams`, `
 - **Kan du köra Python**: kör skriptet på datorn först och granska PNG:n som vanligt (steg 4 och 5), och visa sedan med `draw_diagram`.
 - **Kan du inte köra Python**: anropa `draw_diagram` med `show: false`. Då körs bara kontrollen, och svaret ger `FEL` och `VARNING` som när du kör skriptet själv. Rätta tills det är utan `FEL` och anropa sedan utan `show: false`. Du kan inte se bilden, så var extra noga med måtten och säg det när du lämnar över.
 - **Ändra en bild som finns**: `get_diagram` med bildens `name` ger skriptet och texterna användaren har skrivit om. `list_diagrams` listar bilderna.
-- **Är appen öppen?** Svaret från `draw_diagram` säger det. Är den inte öppen, ge användaren länken ur svaret: den öppnas i webbläsaren.
+- **Är appen öppen?** Svaret från `draw_diagram` säger det. Är den inte öppen och du har en webbläsare bredvid chatten (till exempel Claude-appens inbyggda webbläsare), öppna länken ur svaret där, så att användaren ser bilden direkt. Annars ger du dem länken: den öppnas i webbläsaren.
 - **Ta inte bort** bilder om användaren inte ber om det, och fråga först.
 
 ## Innehållet

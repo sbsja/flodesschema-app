@@ -21,6 +21,7 @@ En app för Vesence som visar flödesscheman bredvid chatten. Du skriver till Cl
 | `scripts/mock-entra.mjs` | En låtsasinloggning för att prova fristående läge lokalt. |
 | `copilot/appPackage/` | Agenten för Microsoft 365 Copilot: appmanifest, agentens instruktioner, MCP-pluginet och ikoner. |
 | `scripts/copilot.mjs` | Registrerar Copilot hos appens inloggning och bygger agentpaketet (se nedan). |
+| `scripts/mcp-local.mjs` | Kopplar Claude Code till appen på den egna datorn och startar appen när en chatt behöver den. |
 
 ## Så hänger det ihop
 
@@ -91,13 +92,18 @@ npm run dev:standalone      # i en annan: http://localhost:8787
 
 `.env.standalone` checkas aldrig in.
 
-**Claude Code mot den lokala appen.** Claude-appen på datorn öppnar inte inloggningssidan när adressen är `http://localhost`, så inloggningen via `/mcp` kommer aldrig i gång. Lokalt kan Claude Code i stället använda en fast nyckel. Sätt `LOCAL_MCP_TOKEN` (minst 32 slumpmässiga tecken) och `LOCAL_MCP_USER` (testpersonen du loggar in som i webbläsaren) i `.env.standalone`, och lägg in servern med nyckeln:
+**Claude Code mot den lokala appen, startad vid behov.** Claude-appen på datorn öppnar inte inloggningssidan när adressen är `http://localhost`, så inloggningen via `/mcp` kommer aldrig i gång. Lokalt använder Claude Code i stället en fast nyckel, via `scripts/mcp-local.mjs`. Claude Code kör skriptet i varje chatt. Skriptet startar appen och testinloggningen i bakgrunden om de inte redan är i gång, och skickar sedan chattens anrop vidare till `/mcp` med nyckeln. Appen fortsätter köra när chatten är slut, så nästa chatt hittar den direkt.
 
-```
-claude mcp add --transport http --scope user flodesschema http://localhost:8787/mcp --header "Authorization: Bearer <LOCAL_MCP_TOKEN>"
-```
+1. Sätt `LOCAL_MCP_TOKEN` (minst 32 slumpmässiga tecken) och `LOCAL_MCP_USER` (testpersonen du loggar in som i webbläsaren) i `.env.standalone`.
+2. Lägg in skriptet för alla chattar:
 
-Nyckeln fungerar bara när `APP_URL` och anropet går till den egna datorn (`localhost`). Sätt den aldrig i en publicerad app.
+   ```
+   claude mcp add --scope user flodesschema -- node "<mappen>/scripts/mcp-local.mjs"
+   ```
+
+3. Kopiera mappen `flodesschema/` till `~/.claude/skills/flodesschema/`.
+
+Loggarna hamnar i `%LOCALAPPDATA%\Flodesschema` (Windows) eller `~/.cache/flodesschema`. Nyckeln fungerar bara när `APP_URL` och anropet går till den egna datorn (`localhost`). Sätt den aldrig i en publicerad app.
 
 ### Publicera
 
