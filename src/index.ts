@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { draw, type DrawEnv } from "./draw";
+import { drawingGuide } from "./guide";
 import { standalone, type StandaloneEnv } from "./standalone";
 
 interface Env extends StandaloneEnv, DrawEnv {
@@ -463,6 +464,24 @@ const TOOLS = [
     },
   },
   {
+    name: "get_drawing_guide",
+    description:
+      "Ger reglerna för att rita i appen Flödesschema: arbetsgången, stilen, metoderna i flowchart.py och ett färdigt exempelskript för bildtypen. " +
+      "Hämta den innan du skriver ditt första skript med draw_diagram, om du inte har skillen flodesschema.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        kind: {
+          type: "string",
+          enum: KINDS,
+          description:
+            "Bildtypen: systemkarta (var saker finns och vilka vägar de tar), stegflode (vad som händer, i vilken ordning) eller beslutskarta (vilka val som finns och vad som är bestämt).",
+        },
+      },
+      required: ["kind"],
+    },
+  },
+  {
     name: "draw_diagram",
     description:
       "Ritar en bild med flowchart.py på servern och visar den i appen Flödesschema, för dig som inte kan köra Python själv. " +
@@ -552,6 +571,11 @@ async function callTool(env: Env, url: URL, user: User, name: string, args: Reco
   switch (name) {
     case "show_diagram":
       return shownText(url, await saveDrawing(env, user, args));
+    case "get_drawing_guide": {
+      const kind = text(args.kind);
+      if (!KINDS.includes(kind)) throw new Refused(`kind: välj en av ${KINDS.join(", ")}.`);
+      return drawingGuide(kind);
+    }
     case "draw_diagram": {
       const source = typeof args.source === "string" ? args.source : "";
       if (!source.trim()) throw new Refused("source: skicka Python-skriptet som ritar bilden.");
@@ -628,21 +652,25 @@ async function callTool(env: Env, url: URL, user: User, name: string, args: Reco
  *  person first (Claude, Codex, Copilot). Vesence uses manifest.json. */
 const ANNOTATIONS: Record<string, Record<string, unknown>> = {
   show_diagram: { title: "Visa en bild", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  get_drawing_guide: { title: "Hämta ritreglerna", readOnlyHint: true, openWorldHint: false },
   draw_diagram: { title: "Rita och visa en bild", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   list_diagrams: { title: "Lista bilderna", readOnlyHint: true, openWorldHint: false },
   get_diagram: { title: "Hämta en bild", readOnlyHint: true, openWorldHint: false },
   delete_diagram: { title: "Ta bort en bild", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
 };
 
-/** draw_diagram needs the sandbox, which only standalone mode has. */
+/** draw_diagram needs the sandbox, which only standalone mode has; the guide
+ *  is for drawing with it. In Vesence the skill does both. */
+const SANDBOX_TOOLS = ["draw_diagram", "get_drawing_guide"];
 const toolsOf = (env: Env) =>
-  TOOLS.filter((t) => env.LOADER || t.name !== "draw_diagram").map((t) => ({ ...t, annotations: ANNOTATIONS[t.name] }));
+  TOOLS.filter((t) => env.LOADER || !SANDBOX_TOOLS.includes(t.name)).map((t) => ({ ...t, annotations: ANNOTATIONS[t.name] }));
 
 /** Told to every MCP client when it connects (standalone mode), so that an
  *  assistant without the flodesschema skill still knows the routine. */
 const INSTRUCTIONS = [
   "Flödesschema visar flödesscheman, systemkartor, stegflöden och beslutskartor i ett fönster bredvid chatten.",
   "Rita med draw_diagram: skicka ett Python-skript som använder flowchart.py (from flowchart import Diagram ... d.save(\"namn.svg\")).",
+  "Har du inte skillen flodesschema: hämta get_drawing_guide för bildtypen innan du skriver ditt första skript.",
   "Finns FEL i kontrollen visas bilden inte: rätta och rita igen. show: false kör bara kontrollen.",
   "Ska en bild ändras: hämta den först med get_diagram, utgå från dess skript och för in texterna användaren själv har skrivit om, ordagrant. Rita sedan igen med samma name.",
   "Ta bara bort bilder när användaren ber om det. Har användaren skillen flodesschema, följ den: den beskriver stilen och arbetsgången.",

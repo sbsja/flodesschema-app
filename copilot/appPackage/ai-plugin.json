@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "Flödesschema",
+  "namespace": "flodesschema",
+  "description_for_human": "Ritar flödesscheman, systemkartor och beslutskartor och visar dem i appen Flödesschema.",
+  "description_for_model": "Flödesschema ritar och sparar bilder: systemkartor (var saker finns och vilka vägar de tar), stegflöden (vad som händer, i vilken ordning) och beslutskartor (vilka val som finns och vad som är bestämt). Hämta get_drawing_guide för bildtypen innan du skriver ditt första skript. Rita med draw_diagram: ett Python-skript som använder flowchart.py. Kör först med show: false och rätta varje FEL, visa sedan bilden. Ändra en befintlig bild genom att hämta den med get_diagram och utgå från dess skript. Ta bara bort bilder när användaren ber om det.",
+  "functions": [],
+  "runtimes": [
+    {
+      "type": "RemoteMCPServer",
+      "spec": {
+        "url": "{{APP_URL}}/mcp"
+      },
+      "run_for_functions": ["*"],
+      "auth": {
+        "type": "OAuthPluginVault",
+        "reference_id": "{{AUTH_REFERENCE_ID}}"
+      }
+    }
+  ]
+}

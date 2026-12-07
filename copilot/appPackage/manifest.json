@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.30/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.30",
+  "version": "1.0.0",
+  "id": "{{APP_ID}}",
+  "developer": {
+    "name": "Flödesschema",
+    "websiteUrl": "{{APP_URL}}",
+    "privacyUrl": "{{APP_URL}}",
+    "termsOfUseUrl": "{{APP_URL}}"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "Flödesschema",
+    "full": "Flödesschema: flödesscheman och systemkartor"
+  },
+  "description": {
+    "short": "Ritar flödesscheman och visar dem i appen Flödesschema.",
+    "full": "Beskriv ett flöde, en process, ett system eller ett beslut i chatten, så ritar agenten en bild i en fast, lugn stil som går att läsa utan teknisk bakgrund. Bilden visas i appen Flödesschema, där den sparas med alla versioner och där du själv kan skriva om texterna."
+  },
+  "accentColor": "#534AB7",
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "flodesschema",
+        "file": "declarativeAgent.json"
+      }
+    ]
+  },
+  "permissions": ["identity"],
+  "validDomains": ["{{APP_HOST}}"]
+}

@@ -32,7 +32,7 @@
   // draw_diagram runs each drawing script in a fresh sandbox (src/draw.ts).
   "worker_loaders": [{ "binding": "LOADER" }],
   // flowchart.py is bundled as text, for the sandbox.
-  "rules": [{ "type": "Text", "globs": ["**/*.py"], "fallthrough": true }],
+  "rules": [{ "type": "Text", "globs": ["**/*.py", "**/*.md"], "fallthrough": true }],
   "vars": {
     // Fill these in before publishing (see README). Locally, .env.standalone
     // overrides them.

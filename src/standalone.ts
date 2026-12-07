@@ -108,6 +108,13 @@ export async function standalone<E extends StandaloneEnv>(
   if (provider?.origin !== settings.origin) {
     provider = { origin: settings.origin, handler: new OAuthProvider<StandaloneEnv>(optionsOf(settings, routes)) };
   }
+  // RFC 9728 metadata for /mcp is served at /.well-known/oauth-protected-resource/mcp.
+  // Microsoft 365 Copilot looks for it at the root, so answer there the same.
+  const url = new URL(request.url);
+  if (url.pathname === "/.well-known/oauth-protected-resource") {
+    url.pathname += "/mcp";
+    request = new Request(url, request);
+  }
   return provider.handler.fetch(request, env, ctx);
 }
 
