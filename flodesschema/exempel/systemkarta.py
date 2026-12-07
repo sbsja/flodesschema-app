@@ -39,7 +39,7 @@ d.box("arkiv", 890, 508, 200, 46, "Arkiv", "Sparas i sju år", title_size=12.5, 
 d.box("epost", 1178, 210, 210, 84, "E-post", "Påminnelse: ”faktura väntar”\nAldrig belopp eller bilaga")
 d.box("bank", 1178, 420, 210, 70, "Banken", "Betalar på förfallodagen")
 
-# Pilar. Numren följer ordningen saker händer i och förklaras i notes().
+# Pilar. Numren följer ordningen saker händer i.
 d.arrow("inkop", "attest", dashed="4 3", label="bara underlag", bold=False, width=1.3)
 d.arrow("lev", "inkorg", "amber", n=1)
 d.arrow("inkorg.right", "flow.left@405", "amber", n=2, label="faktura som fil", mid=590,
@@ -62,18 +62,6 @@ d.arrow("flow.top", "epost.top", n=8, label="påminnelse utan innehåll", mid=16
 d.arrow("betal", "bank", "blue", n=9)
 d.arrow("bank.bottom", "lev.bottom", "amber", n=10, label="betalning på förfallodagen",
         dashed="7 4", mid=595, label_side="below", width=1.5)
-
-d.notes([
-    ("1", "amber", "Leverantören skickar fakturan till en enda adress. Fakturor på papper skannas först."),
-    ("2", "amber", "Inkorgen lämnar filen vidare. Annat än PDF och e-faktura stoppas här."),
-    ("3–4", "purple", "Attestanten loggar in med sitt arbetskonto. Flödet får veta vem det är och vilken roll."),
-    ("5", "green", "Attestanten ser fakturan i flödet och godkänner eller avslår den. Ingen fil lämnar systemet."),
-    ("6–7", "amber", "Fakturan tolkas och kontrolleras. Bara godkända fakturor når betalningsförslaget."),
-    ("8", "neutral", "Attestanten får ett mejl om att något väntar. Mejlet innehåller inga uppgifter om fakturan."),
-    ("9", "blue", "Betalfilen går till banken varje tisdag, signerad av två personer."),
-    ("10", "amber", "Banken betalar leverantören på förfallodagen."),
-    ("Allt", "neutral", "Varje steg skrivs i attestloggen i reskontran."),
-], columns=2)
 
 out = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 d.save(out / "systemkarta.svg")
