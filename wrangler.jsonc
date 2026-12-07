@@ -23,4 +23,7 @@
       "migrations_dir": "migrations",
     },
   ],
+  // flowchart.py is bundled as text. Only standalone mode runs it (on the
+  // server, src/draw.ts); here it is just carried along.
+  "rules": [{ "type": "Text", "globs": ["**/*.py"], "fallthrough": true }],
 }

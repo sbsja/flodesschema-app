@@ -1,7 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
+import { draw, type DrawEnv } from "./draw";
 import { standalone, type StandaloneEnv } from "./standalone";
 
-interface Env extends StandaloneEnv {
+interface Env extends StandaloneEnv, DrawEnv {
   CANVAS: DurableObjectNamespace<Canvas>;
   ASSETS: Fetcher;
   DB: D1Database;
@@ -462,6 +463,29 @@ const TOOLS = [
     },
   },
   {
+    name: "draw_diagram",
+    description:
+      "Ritar en bild med flowchart.py på servern och visar den i appen Flödesschema, för dig som inte kan köra Python själv. " +
+      "Skicka hela Python-skriptet (som i skillen flodesschema: from flowchart import Diagram, ..., d.save(...)). " +
+      "Svaret ger kontrollen: finns FEL visas bilden inte; rätta skriptet och rita igen. Samma name igen ger en ny version. " +
+      "Med show: false körs bara kontrollen.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: {
+          type: "string",
+          description: "Bildens korta namn: 2-dataflode-oversikt. Återanvänd det när bilden ändras.",
+        },
+        source: { type: "string", description: "Python-skriptet som ritar bilden med flowchart.py. Exakt en d.save(...)." },
+        title: { type: "string", description: "Rubriken som visas i appen. Utelämnas den används bildens rubrik." },
+        kind: { type: "string", enum: KINDS, description: "Bildtyp. Utelämnas den gissas den ur skriptet." },
+        note: { type: "string", description: "En kort rad om vad som är nytt i den här versionen, för versionslistan." },
+        show: { type: "boolean", description: "Visa bilden i appen om kontrollen är utan FEL. Standard: ja." },
+      },
+      required: ["name", "source"],
+    },
+  },
+  {
     name: "list_diagrams",
     description: "Listar användarens bilder i appen Flödesschema: namn, rubrik, typ, antal versioner och när de ändrades senast.",
     inputSchema: { type: "object", properties: {} },
@@ -499,23 +523,52 @@ function linkOf(url: URL, path: string): string {
     : `${url.origin}${path}`;
 }
 
+/** What the assistant is told after a drawing was saved and shown. */
+function shownText(url: URL, saved: Awaited<ReturnType<typeof saveDrawing>>): string {
+  const link = linkOf(url, `/d/${saved.name}`);
+  return [
+    `Sparad: "${saved.title}" (${saved.name}), version ${saved.version}.`,
+    `Länk: ${link}`,
+    saved.windows > 0
+      ? "Appen är öppen och visar bilden nu."
+      : link.startsWith("app://")
+        ? `Appen är inte öppen hos användaren just nu. Öppna den bredvid chatten: desktop open ${link}`
+        : `Appen är inte öppen hos användaren just nu. Ge användaren länken så att de kan öppna den i webbläsaren: ${link}`,
+    saved.hasSource ? "" : "Skriptet följde inte med: skicka source nästa gång, så kan bilden ändras senare.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** The diagram type, from what the script draws (as visa.py guesses it). */
+function guessKind(source: string): string {
+  if (source.includes("decision_table(")) return "beslutskarta";
+  if (source.includes(".steps(")) return "stegflode";
+  if (source.includes(".box(")) return "systemkarta";
+  return "";
+}
+
 async function callTool(env: Env, url: URL, user: User, name: string, args: Record<string, unknown>): Promise<string> {
   switch (name) {
-    case "show_diagram": {
-      const saved = await saveDrawing(env, user, args);
-      const link = linkOf(url, `/d/${saved.name}`);
-      return [
-        `Sparad: "${saved.title}" (${saved.name}), version ${saved.version}.`,
-        `Länk: ${link}`,
-        saved.windows > 0
-          ? "Appen är öppen och visar bilden nu."
-          : link.startsWith("app://")
-            ? `Appen är inte öppen hos användaren just nu. Öppna den bredvid chatten: desktop open ${link}`
-            : `Appen är inte öppen hos användaren just nu. Ge användaren länken så att de kan öppna den i webbläsaren: ${link}`,
-        saved.hasSource ? "" : "Skriptet följde inte med: skicka source nästa gång, så kan bilden ändras senare.",
-      ]
-        .filter(Boolean)
-        .join("\n");
+    case "show_diagram":
+      return shownText(url, await saveDrawing(env, user, args));
+    case "draw_diagram": {
+      const source = typeof args.source === "string" ? args.source : "";
+      if (!source.trim()) throw new Refused("source: skicka Python-skriptet som ritar bilden.");
+      if (source.length > MAX_SOURCE) throw new Refused(`source: larger than ${MAX_SOURCE / 1000} kB.`);
+      const result = await draw(env, source);
+      const printed = (output: string) => (output ? `\n\nSkriptets utskrift:\n${output}` : "");
+      if (!result.ok) throw new Refused(result.reason + printed(result.output));
+      const { drawing } = result;
+      const warnings = drawing.problems.length - drawing.errors;
+      const check = drawing.problems.length
+        ? `Kontroll: ${drawing.errors} fel, ${warnings} varningar.\n${drawing.problems.map((p) => `  ${p}`).join("\n")}`
+        : "Kontroll: inga problem hittade.";
+      if (drawing.errors) throw new Refused(`Bilden visades inte: rätta felen i skriptet och rita igen.\n${check}`);
+      if (args.show === false) return `Bilden visades inte (show: false).\n${check}`;
+      const kind = text(args.kind) || guessKind(source);
+      const saved = await saveDrawing(env, user, { ...args, kind, svg: drawing.svg, source });
+      return `${shownText(url, saved)}\n${check}${warnings ? " Rätta varningarna om det går utan att bilden blir sämre." : ""}`;
     }
     case "list_diagrams": {
       const diagrams = await listDiagrams(env, user);
@@ -571,6 +624,9 @@ async function callTool(env: Env, url: URL, user: User, name: string, args: Reco
   }
 }
 
+/** draw_diagram needs the sandbox, which only standalone mode has. */
+const toolsOf = (env: Env) => (env.LOADER ? TOOLS : TOOLS.filter((t) => t.name !== "draw_diagram"));
+
 async function mcp(request: Request, env: Env, url: URL, user: User): Promise<Response> {
   if (request.method !== "POST") return new Response(null, { status: 405 });
   const rpc = (await request.json()) as {
@@ -590,10 +646,10 @@ async function mcp(request: Request, env: Env, url: URL, user: User): Promise<Re
     case "ping":
       return reply({});
     case "tools/list":
-      return reply({ tools: TOOLS });
+      return reply({ tools: toolsOf(env) });
     case "tools/call": {
       const tool = rpc.params?.name ?? "";
-      if (!TOOLS.some((t) => t.name === tool))
+      if (!toolsOf(env).some((t) => t.name === tool))
         return Response.json({ jsonrpc: "2.0", id: rpc.id, error: { code: -32602, message: "unknown tool" } });
       try {
         const result = await callTool(env, url, user, tool, rpc.params?.arguments ?? {});

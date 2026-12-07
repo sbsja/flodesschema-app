@@ -15,6 +15,7 @@ En app för Vesence som visar flödesscheman bredvid chatten. Du skriver till Cl
 | `manifest.json` | Paketet: appen, verktygen (`mcp flodesschema`) och skillen. |
 | `wrangler.jsonc` | Workerns inställningar. |
 | `src/standalone.ts` | Fristående läge: inloggning med Microsoft och OAuth för `/mcp` (se nedan). |
+| `src/draw.ts` | Fristående läge: kör ritskript i en sandlåda på servern (`draw_diagram`). |
 | `wrangler.standalone.jsonc` | Workerns inställningar i fristående läge. |
 | `scripts/mock-entra.mjs` | En låtsasinloggning för att prova fristående läge lokalt. |
 
@@ -59,6 +60,7 @@ Publiceringen bygger Workern till `worker/` (ska inte checkas in) och driftsätt
 | `list_diagrams` | Listar bilderna. |
 | `get_diagram` | Hämtar skriptet till en bild som ska ändras. |
 | `delete_diagram` | Tar bort en bild. Kräver godkännande. |
+| `draw_diagram` | Bara i fristående läge: kör ritskriptet på servern och visar bilden (se nedan). |
 
 ## Fristående läge (utan Vesence)
 
@@ -66,6 +68,9 @@ Samma app kan också köras på en egen adress, så att Claude, Codex och Micros
 
 - **Appen i webbläsaren** skickar dig till Microsoft för att logga in första gången och kommer sedan ihåg dig i tolv timmar.
 - **Verktygen på `/mcp`** kräver OAuth, som MCP-klienter förväntar sig. Första gången en klient ansluter frågar appen om den får använda dina bilder, och sedan loggar du in med Microsoft.
+- **Ritning på servern**: verktyget `draw_diagram` finns bara här. Det tar emot Python-skriptet, kör det med `flowchart.py` på servern och visar bilden, så att även en assistent som inte kan köra Python (Microsoft 365 Copilot) kan rita. Finns det FEL i kontrollen visas bilden inte, och assistenten får felen tillbaka.
+
+  Skriptet körs i en egen, tom sandlåda för varje ritning (Cloudflares Worker Loader, `src/draw.ts`): utan nätverk, utan databasen och utan något från andra ritningar, och det stoppas om det aldrig blir klart. Bilden blir exakt densamma som när skriptet körs på datorn. PNG ritas inte på servern.
 
 Läget slås på av `APP_URL`, som bara finns i `wrangler.standalone.jsonc`. Vesence använder `wrangler.jsonc` och påverkas inte.
 

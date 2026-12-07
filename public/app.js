@@ -779,9 +779,10 @@ function layout() {
   sheet.style.height = `${h}px`;
   sheet.style.transform = `translate(${Math.round(view.x)}px, ${Math.round(view.y)}px)`;
   // The grid belongs to the drawing: it moves and grows with it. A square is
-  // 20 units of the drawing, every fifth line is stronger.
-  let cell = 20 * view.scale;
-  while (cell < 11) cell *= 5;
+  // 40 units of the drawing, and never under 24 px on screen, so it stays
+  // calm when zoomed out; every fifth line is stronger.
+  let cell = 40 * view.scale;
+  while (cell < 24) cell *= 2;
   stage.style.setProperty("--cell", `${cell}px`);
   stage.style.setProperty("--grid-x", `${Math.round(view.x)}px`);
   stage.style.setProperty("--grid-y", `${Math.round(view.y)}px`);
