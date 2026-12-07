@@ -128,8 +128,9 @@ async function gunzipBase64(value: string, limit: number, what: string): Promise
   }
 }
 
-/** The picture is only ever shown as an image, where scripts do not run, but
- *  refuse what a diagram from flowchart.py never contains anyway. */
+/** The app draws the picture into its page (after cleaning it there, see
+ *  cleanSvg in app.js), so refuse what a diagram from flowchart.py never
+ *  contains anyway. */
 function checkSvg(svg: string) {
   const start = svg.replace(/^﻿?\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*/, "");
   if (!/^<svg[\s>]/i.test(start)) throw new Refused("svg: this is not an SVG picture (it must start with <svg).");
@@ -210,6 +211,86 @@ async function saveDrawing(env: Env, user: User, input: Drawing) {
   return { name, version, title: title || name, windows, hasSource: Boolean(source) };
 }
 
+interface TextEdit {
+  id: string;
+  label: string;
+  title: string;
+  body: string;
+}
+
+function editsOf(value: string | null): TextEdit[] {
+  try {
+    const list = JSON.parse(value ?? "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Saves the picture after the person rewrote the text of one box in the app.
+ *  The first such change after a drawing becomes a new version; further ones
+ *  update that version, so that typing does not fill the history. The script
+ *  is kept, with a list of the texts that now differ from it. */
+async function saveTextEdit(
+  env: Env,
+  user: User,
+  name: string,
+  input: { base?: unknown; svg?: unknown; edit?: Partial<Record<keyof TextEdit | "heading", unknown>>; client?: unknown },
+) {
+  const diagram = await diagramOf(env, user, name);
+  if (!diagram) return null;
+  if (input.base !== diagram.versions)
+    throw new Refused("Bilden har ritats om sedan du öppnade den. Den nya versionen visas nu; gör ändringen igen där.");
+  const svg = typeof input.svg === "string" ? input.svg : "";
+  if (!svg.trim()) throw new Refused("svg saknas.");
+  checkSvg(svg);
+  const id = text(input.edit?.id).slice(0, 120);
+  if (!id) throw new Refused("edit.id saknas.");
+  const edit: TextEdit = {
+    id,
+    label: text(input.edit?.label).slice(0, 200),
+    title: (typeof input.edit?.title === "string" ? input.edit.title : "").slice(0, 400),
+    body: (typeof input.edit?.body === "string" ? input.edit.body : "").slice(0, 2000),
+  };
+  const base = await env.DB.prepare(
+    "SELECT source, width, height, edits, edited FROM versions WHERE diagram_id = ?1 AND n = ?2",
+  )
+    .bind(diagram.id, diagram.versions)
+    .first<{ source: string | null; width: number | null; height: number | null; edits: string | null; edited: number }>();
+  if (!base) throw new Refused("Versionen finns inte.");
+  const edits = JSON.stringify([...editsOf(base.edits).filter((e) => e.id !== edit.id), edit]);
+  const now = new Date().toISOString();
+  const version = base.edited ? diagram.versions : diagram.versions + 1;
+  await env.DB.batch([
+    base.edited
+      ? env.DB.prepare("UPDATE versions SET svg = ?3, edits = ?4, created_at = ?5 WHERE diagram_id = ?1 AND n = ?2").bind(
+          diagram.id,
+          version,
+          svg,
+          edits,
+          now,
+        )
+      : env.DB.prepare(
+          `INSERT INTO versions (diagram_id, n, svg, source, note, width, height, created_at, edits, edited)
+           VALUES (?1, ?2, ?3, ?4, 'Text ändrad i appen', ?5, ?6, ?7, ?8, 1)`,
+        ).bind(diagram.id, version, svg, base.source, base.width, base.height, now, edits),
+    env.DB.prepare("UPDATE diagrams SET versions = ?2, updated_at = ?3, title = ?4 WHERE id = ?1").bind(
+      diagram.id,
+      version,
+      now,
+      // The heading of the drawing is the diagram's title.
+      input.edit?.heading === true && edit.body.trim() ? edit.body.trim().slice(0, 200) : diagram.title,
+    ),
+  ]);
+  await canvasOf(env, user.id).notify({
+    type: "edited",
+    name,
+    version,
+    client: text(input.client).slice(0, 60),
+  });
+  return { version, created_at: now };
+}
+
 async function listDiagrams(env: Env, user: User) {
   const { results } = await env.DB.prepare(
     `SELECT name, title, kind, versions, created_at, updated_at
@@ -279,13 +360,32 @@ async function api(request: Request, env: Env, url: URL, user: User): Promise<Re
     const diagram = await diagramOf(env, user, one[1]);
     if (!diagram) return json({ error: "not found" }, 404);
     const { results } = await env.DB.prepare(
-      `SELECT n, note, width, height, created_at, source IS NOT NULL AS has_source
+      `SELECT n, note, width, height, created_at, source IS NOT NULL AS has_source, edited
        FROM versions WHERE diagram_id = ?1 ORDER BY n DESC`,
     )
       .bind(diagram.id)
       .all();
     const { id: _id, ...rest } = diagram;
     return json({ ...rest, history: results });
+  }
+
+  // The person rewrote the text of a box (never the agent: it redraws).
+  const edit = path.match(/^\/api\/diagrams\/([a-z0-9-]+)\/text$/);
+  if (edit && request.method === "POST") {
+    if (user.actor === "agent") return json({ error: "Rita om bilden med show_diagram i stället." }, 403);
+    let body: Parameters<typeof saveTextEdit>[3];
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "bad request" }, 400);
+    }
+    try {
+      const saved = await saveTextEdit(env, user, edit[1], body ?? {});
+      return saved ? json(saved) : json({ error: "not found" }, 404);
+    } catch (error) {
+      if (error instanceof Refused) return json({ error: error.message }, 409);
+      throw error;
+    }
   }
 
   const remove = path.match(/^\/api\/diagrams\/([a-z0-9-]+)\/delete$/);
@@ -355,7 +455,7 @@ const TOOLS = [
   {
     name: "get_diagram",
     description:
-      "Hämtar en bild ur appen Flödesschema: rubrik, versioner och Python-skriptet som ritade den. Använd det när användaren vill ändra en bild som redan finns: " +
+      "Hämtar en bild ur appen Flödesschema: rubrik, versioner, Python-skriptet som ritade den och de texter användaren själv har skrivit om i appen. Använd det när användaren vill ändra en bild som redan finns: " +
       "utgå från skriptet, ändra, kör och visa bilden igen med samma name.",
     inputSchema: {
       type: "object",
@@ -416,16 +516,31 @@ async function callTool(env: Env, url: URL, user: User, name: string, args: Reco
       if (!diagram) throw new Refused(`Ingen bild heter "${text(args.name)}". list_diagrams visar vilka som finns.`);
       const n = typeof args.version === "number" ? Math.trunc(args.version) : diagram.versions;
       const row = await env.DB.prepare(
-        "SELECT svg, source, note, width, height, created_at FROM versions WHERE diagram_id = ?1 AND n = ?2",
+        "SELECT svg, source, note, width, height, created_at, edits FROM versions WHERE diagram_id = ?1 AND n = ?2",
       )
         .bind(diagram.id, n)
-        .first<{ svg: string; source: string | null; note: string | null; width: number | null; height: number | null; created_at: string }>();
+        .first<{ svg: string; source: string | null; note: string | null; width: number | null; height: number | null; created_at: string; edits: string | null }>();
+      const edits = editsOf(row?.edits ?? null);
+      const changed = edits.length
+        ? [
+            "Användaren har själv skrivit om dessa texter i appen, efter att skriptet ritade bilden. " +
+              "För in texterna ordagrant i skriptet innan du ritar om, annars försvinner deras ändringar:",
+            ...edits.map(
+              (e) =>
+                e.id.startsWith("text-")
+                  ? `- ${e.label || e.id}: lyder nu ${JSON.stringify(e.body)}`
+                  : `- ${e.label || e.id}: rubrik ${JSON.stringify(e.title)}, text ${JSON.stringify(e.body)}`,
+            ),
+            "",
+          ].join("\n")
+        : "";
       if (!row) throw new Refused(`Bilden har ingen version ${n} (den har ${diagram.versions}).`);
       return [
         `${diagram.name} — ${diagram.title}${diagram.kind ? ` (${diagram.kind})` : ""}`,
         `Version ${n} av ${diagram.versions}, ritad ${row.created_at}${row.width ? `, ${row.width} × ${row.height} px` : ""}${row.note ? `. ${row.note}` : ""}`,
         `Länk: ${linkOf(url, `/d/${diagram.name}`)}`,
         "",
+        changed,
         row.source ? `Skriptet (Python):\n\n${row.source}` : "Inget skript är sparat för den här versionen.",
         args.include_svg === true ? `\nSVG:\n\n${row.svg}` : "",
       ].join("\n");
