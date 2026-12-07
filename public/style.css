@@ -219,23 +219,97 @@ h1 { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.25; white-sp
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: var(--desk);
+  /* A drawing board: the diagram lies on a grid, which follows it (app.js). */
+  --cell: 20px;
+  --grid-x: 0px;
+  --grid-y: 0px;
+  --grid-fine: #eceae3;
+  --grid-strong: #dcdad1;
+  background-color: var(--white);
+  background-image:
+    linear-gradient(var(--grid-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
+  background-size:
+    calc(var(--cell) * 5) calc(var(--cell) * 5),
+    calc(var(--cell) * 5) calc(var(--cell) * 5),
+    var(--cell) var(--cell),
+    var(--cell) var(--cell);
+  background-position: var(--grid-x) var(--grid-y);
   touch-action: none;
   cursor: grab;
   outline: none;
 }
 .stage.dragging { cursor: grabbing; }
 .stage.is-empty { cursor: default; touch-action: auto; overflow-y: auto; }
-.sheet {
+.sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.sheet svg { display: block; width: 100%; height: 100%; user-select: none; overflow: visible; }
+.sheet svg .fc-bg { display: none; }
+/* Every text can be rewritten: a box, a paragraph, a line on its own. */
+.sheet svg .fc-box, .sheet svg .fc-para, .sheet svg text[data-id] { cursor: text; }
+.sheet svg .fc-box:hover > rect { stroke-width: 2; }
+.sheet svg .fc-para:hover text, .sheet svg text[data-id]:hover { text-decoration: underline dotted; }
+.sheet svg .editing { visibility: hidden; }
+.stage.dragging .sheet svg * { cursor: grabbing; }
+
+.editor {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border: 2px solid var(--stroke, #5f5e5a);
+  border-radius: 9px;
+  background: var(--fill, #fff);
+  box-shadow: 0 0 0 4px rgba(24, 95, 165, 0.16), 0 10px 28px rgba(44, 44, 42, 0.18);
+  cursor: auto;
+}
+.editor input, .editor textarea {
+  width: 100%;
+  margin: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.55);
+  font-family: inherit;
+  text-align: center;
+  outline: none;
+}
+.editor.left input, .editor.left textarea { text-align: left; }
+.editor input:focus, .editor textarea:focus { background: rgba(255, 255, 255, 0.9); }
+.edit-title { font-size: var(--ts, 13.5px); font-weight: 600; color: var(--ct, #2c2c2a); }
+.edit-body { flex: 1; min-height: 2.6em; resize: none; font-size: var(--bs, 11.5px); line-height: 1.3; color: var(--cb, #5f5e5a); }
+.editor.plain { padding: 6px; border-color: var(--focus); }
+.editor.plain input, .editor.plain textarea { background: none; }
+.editor.plain .edit-body { min-height: 0; flex: none; }
+.edit-title.light { font-weight: 400; }
+.edit-body.heavy { font-weight: 600; }
+.edit-help {
   position: absolute;
   left: 0;
-  top: 0;
-  background: var(--white);
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px rgba(44, 44, 42, 0.08), 0 6px 22px rgba(44, 44, 42, 0.1);
-  transform-origin: 0 0;
+  top: calc(100% + 8px);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11.5px;
+  white-space: nowrap;
 }
-.sheet img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; border-radius: 3px; }
+.hint {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 5;
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
 .sheet.arrived { animation: arrive 0.5s ease-out; }
 @keyframes arrive {
   from { opacity: 0.25; }

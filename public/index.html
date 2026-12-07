@@ -51,7 +51,13 @@
     </header>
 
     <div id="stage" class="stage" tabindex="0" aria-label="Rityta">
-      <div id="sheet" class="sheet" hidden><img id="image" alt="" draggable="false"></div>
+      <div id="sheet" class="sheet" hidden></div>
+      <div id="editor" class="editor" hidden>
+        <input id="edit-title" class="edit-title" type="text" placeholder="Rubrik" aria-label="Rubrik" autocomplete="off" spellcheck="true">
+        <textarea id="edit-body" class="edit-body" placeholder="Text" aria-label="Text" spellcheck="true"></textarea>
+        <div class="edit-help">Klicka utanför för att spara · Esc ångrar</div>
+      </div>
+      <div id="hint" class="hint" hidden>Dubbelklicka på en text för att ändra den</div>
 
       <div id="empty" class="empty" hidden>
         <svg class="empty-art" viewBox="0 0 220 120" aria-hidden="true">
