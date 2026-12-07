@@ -5,9 +5,9 @@ description: Ritar flödesscheman, dataflöden, systemkartor, processkartor och 
 
 # Flödesschema
 
-Den här skillen ger bilder som en person utan teknisk bakgrund kan läsa på egen hand: rutor med en rubrik och en förklarande rad, raka pilar med räta vinklar, numrerade steg som förklaras under bilden och några få färger som var och en betyder något.
+Den här skillen ger bilder som en person utan teknisk bakgrund kan läsa på egen hand: rutor med en rubrik och en förklarande rad, raka pilar med räta vinklar, numrerade steg och några få färger som var och en betyder något.
 
-Bilden visas i appen **Flödesschema**, som användaren har öppen bredvid chatten: de skriver vad de vill se, du ritar, och bilden dyker upp där. Ber de om en ändring ritas samma bild om som en ny version.
+Bilden visas i appen **Flödesschema**, som användaren har öppen bredvid chatten: de skriver vad de vill se, du ritar, och bilden dyker upp där på ett rutnät. Ber de om en ändring ritas samma bild om som en ny version. All text i bilden kan användaren själv skriva om direkt i appen (dubbelklick på texten): rutor, rubriker, etiketter vid pilar. Rutor, pilar och färger ändrar bara du.
 
 Bilderna ritas med `flowchart.py` i den här mappen, som bara behöver Python 3. Biblioteket håller stilen, bryter text, lägger ut rader och tabeller och kontrollerar geometrin. Använd inte Mermaid, Graphviz eller annan automatisk layout: de ger en annan stil och du kan inte styra var pilarna går.
 
@@ -17,7 +17,7 @@ Välj efter vad läsaren ska få svar på. Gör hellre två bilder med var sin f
 
 | Läsarens fråga | Bildtyp | Byggs med | Exempel |
 | --- | --- | --- | --- |
-| Var finns saker och vilka vägar tar de? | Systemkarta | `box`, `group`, `arrow`, `notes` | `exempel/systemkarta.py` |
+| Var finns saker och vilka vägar tar de? | Systemkarta | `box`, `group`, `arrow` | `exempel/systemkarta.py` |
 | Vad händer, i vilken ordning? | Stegflöde | `steps`, `callout` | `exempel/stegflode.py` |
 | Vilka val finns och vad är bestämt? | Beslutskarta | `legend`, `decision_table`, `footer` | `exempel/beslutskarta.py` |
 
@@ -51,7 +51,7 @@ Appen är ritytan bredvid chatten. Den sparar varje bild under ett kort namn, me
 
 - **Visa en bild**: `python3 <den här mappen>/visa.py utmapp/1-namn.svg --skript skript.py [--notis "Vad som är nytt"]`. Namnet blir filnamnet utan ändelse (`--namn` anger ett annat), rubriken tas ur bilden. Visa aldrig en bild som har `FEL` i kontrollen eller som du inte har tittat på.
 - **Är appen öppen?** Svaret från `visa.py` säger det. Är den inte öppen, öppna bilden bredvid chatten med `desktop open <länken ur svaret>`. Är den öppen behöver du inte göra något: bilden visas redan.
-- **Ändra en bild som finns.** "Lägg till ett steg", "byt färg på lagringen", "flytta banken till höger" gäller bilden användaren ser, alltså den senast visade om de inte säger något annat (namnet står under rubriken i appen; `mcp flodesschema list_diagrams` listar alla). Utgå från bildens skript, rita inte om från början: finns skriptet inte kvar på datorn hämtar du det med `mcp flodesschema get_diagram --name <namn>` och sparar det som fil. Ändra bara det användaren bad om, kör, granska och visa igen med **samma namn** och en `--notis` som säger vad som ändrades. Det blir en ny version; de gamla finns kvar i appen.
+- **Ändra en bild som finns.** "Lägg till ett steg", "byt färg på lagringen", "flytta banken till höger" gäller bilden användaren ser, alltså den senast visade om de inte säger något annat (namnet står under rubriken i appen; `mcp flodesschema list_diagrams` listar alla). Utgå från bildens skript, rita inte om från början. Hämta alltid läget med `mcp flodesschema get_diagram --name <namn>` först: svaret ger skriptet och listar de texter användaren själv har skrivit om i appen. För in de texterna i skriptet, ordagrant, innan du gör din ändring, annars försvinner deras ändringar när bilden ritas om. Ändra bara det användaren bad om, kör, granska och visa igen med **samma namn** och en `--notis` som säger vad som ändrades. Det blir en ny version; de gamla finns kvar i appen.
 - **Flera bilder**: visa dem i läsordning. Appen visar den som kom sist, så visa den viktigaste sist.
 - **Ta inte bort** bilder om användaren inte ber om det (`mcp flodesschema delete_diagram` kräver deras godkännande).
 - **Arbetsmapp**: skriv skript och bilder i en egen mapp på datorn, till exempel `~/flodesschema/<projekt>/`. Skillens egen mapp går inte att skriva i.
@@ -61,8 +61,8 @@ Appen är ritytan bredvid chatten. Den sparar varje bild under ett kort namn, me
 
 - **Rubrik och underrubrik.** Rubriken säger vad bilden visar. Underrubriken säger vilket läge den gäller: datum, källa, och om något är utkast eller obyggt.
 - **Skilj på beslutat, föreslaget och öppet.** Det läsaren oftast behöver veta är vad som är bestämt. Skriv "(förslag)" efter namn som inte är bekräftade, och använd statusfärgerna i en beslutskarta.
-- **Kort text.** Rubrik i en ruta: två till fyra ord. Under den: högst tre korta rader. En pil: ett nummer, eller ett nummer och två till fem ord. Resten hör hemma i förklaringen under bilden.
-- **Numrera i den ordning saker händer** och förklara varje nummer med en mening i `notes()`. Två pilar som hör till samma steg kan ha samma nummer.
+- **Kort text.** Rubrik i en ruta: två till fyra ord. Under den: högst tre korta rader. En pil: ett nummer, eller ett nummer och två till fem ord. Bilden har ingen förklaring under sig: det som inte ryms i rutorna och vid pilarna säger du i chatten.
+- **Numrera i den ordning saker händer.** Två pilar som hör till samma steg kan ha samma nummer. Rita ingen förklaring av numren under bilden (`notes()` ritar inget längre): vad varje steg innebär bestämmer användaren själv.
 - **Färg betyder något.** En färg per roll, högst fem i en bild, till exempel: neutral för människor och yttre tjänster, purple för inloggning, green för själva flödet, blue för lagring, amber för kontroller och sådant som väntar, red för det som bör omprövas. `ghost` (streckad vit ruta) är för sådant som ligger utanför det bilden handlar om. Samma betydelse i alla bilder som hör ihop. Säg aldrig något enbart med färg: varje färgad sak har också text.
 - **Streckad pil** betyder något annat än en heldragen: ett manuellt steg, en valfri väg, bara en länk. Skriv vilket vid pilen.
 - **Beslut i ett flöde** ritas som en ruta med en fråga som rubrik ("Över beloppsgräns?") och förklaringen under, inte som en romb.
@@ -78,9 +78,8 @@ Rita på ett rutnät. Standardbredden är 1420 px med 32 px marginal, så rutor 
 - **Pilar**: `d.arrow("a", "b")` väljer sidor efter läget och blir rak om rutorna ligger mitt emot varandra. Ange sida och läge när du vill styra: `"portal.left@345"` fäster på vänstersidan vid y 345, `"arkiv.top%80"` 80 procent in på ovansidan. `mid=` flyttar mittsträckan på en pil med två hörn, till exempel till mellanrummet mellan två kolumner. Två pilar till samma sida av en ruta ska fästa på olika höjd, minst 20 px isär.
 - **Långa vägar runt bilden** (från nedre högra hörnet tillbaka till vänster): fäst i `bottom` på båda rutorna och ange `mid=` som y-värdet för sträckan under allt annat.
 - **Etiketter** hamnar vid pilens längsta sträcka. Krockar en etikett, flytta den med `label_seg=`, `label_side=`, `label_shift=(dx, dy)` eller `label_at=(x, y)`.
-- **Avsluta med `d.notes([...])`**, en rad per nummer. Den lägger sig under kartan av sig själv.
 
-`steps()`, `callout()`, `legend()`, `decision_table()`, `notes()` och `footer()` lägger sig under det som redan är ritat, så de kan blandas i samma bild. Alla parametrar står i docstringen till varje metod i `flowchart.py`.
+`steps()`, `callout()`, `legend()`, `decision_table()` och `footer()` lägger sig under det som redan är ritat, så de kan blandas i samma bild. Alla parametrar står i docstringen till varje metod i `flowchart.py`.
 
 ## Stegflöde och beslutskarta
 
@@ -94,7 +93,7 @@ Rita på ett rutnät. Standardbredden är 1420 px med 32 px marginal, så rutor 
 - Ingen text sticker ut ur sin ruta eller går utanför bildens kant.
 - Ingen pil går genom en ruta eller över en text, och inga pilar ligger på varandra.
 - Varje pil pekar åt rätt håll och fäster i rätt ruta.
-- Varje nummer på en pil finns i förklaringen, och tvärtom.
+- Numren på pilarna följer ordningen saker händer i, utan luckor.
 - Rutor i samma kolumn eller rad ligger i linje, och avstånden är jämna.
 - Varje färg betyder samma sak överallt.
 - Rubrik och underrubrik stämmer med det bilden visar, med datum och källa.

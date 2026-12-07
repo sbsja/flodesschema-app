@@ -3,7 +3,7 @@
 
 Bara standardbiblioteket. Tre byggsätt som kan blandas i samma bild:
 
-  1. Systemkarta: box(), group(), arrow(), notes()      (fria koordinater)
+  1. Systemkarta: box(), group(), arrow()               (fria koordinater)
   2. Stegflöde:   steps(), callout()                    (läggs ut automatiskt)
   3. Beslutskarta: legend(), decision_table(), footer() (läggs ut automatiskt)
 
@@ -105,13 +105,15 @@ class Diagram:
         self._bbox = []       # (x0, y0, x1, y1, vad)
         self.problems = []
         self._arrow_id = 0
+        self._edit_n = 0
+        self._group_depth = 0
         self._free_bottom = 0.0
-        self._text(margin, 44, title, 22, INK, weight=600)
+        self._text(margin, 44, title, 22, INK, weight=600, maxw=width - 2 * margin)
         self.y = 62.0
         if subtitle:
-            for i, line in enumerate(wrap(subtitle, width - 2 * margin, 13)):
-                self._text(margin, 67 + i * 18, line, 13, MUTED)
-                self.y = 67.0 + i * 18 + 28
+            lines = wrap(subtitle, width - 2 * margin, 13)
+            self._para(margin, 67, subtitle, lines, 18, 13, MUTED, width - 2 * margin)
+            self.y = 67.0 + (len(lines) - 1) * 18 + 28
 
     # ---------------------------------------------------------------- grund
 
@@ -122,7 +124,9 @@ class Diagram:
         return max(self.y, self._free_bottom + gap if self._free_bottom else 0)
 
     def _text(self, x, y, s, size, fill, anchor="start", weight=None, layer="front",
-              halo=False, spacing=None, track=True):
+              halo=False, spacing=None, track=True, edit=True, maxw=None):
+        """En rad text. edit=True märker den (data-id) så att användaren kan
+        skriva om den i appen; maxw är bredden den får ta där (px)."""
         bold = bool(weight and weight >= 600)
         width = tw(s, size, bold, spacing or 0)
         x0 = x if anchor == "start" else x - width if anchor == "end" else x - width / 2
@@ -130,6 +134,10 @@ class Diagram:
         attrs = (f'x="{_n(x)}" y="{_n(y)}" font-size="{_n(size)}" text-anchor="{anchor}"'
                  + (f' font-weight="{weight}"' if weight else "")
                  + (f' letter-spacing="{spacing}"' if spacing else ""))
+        if edit and self._group_depth == 0 and str(s).strip():
+            self._edit_n += 1
+            attrs += (f' data-id="text-{self._edit_n}" data-label="{_esc(self._short(s))}"'
+                      + (f' data-w="{_n(maxw)}"' if maxw else ""))
         if halo:  # vit kant under texten, så att linjer bakom inte stör
             self._out[layer].append(
                 f'<text {attrs} fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" '
@@ -144,6 +152,48 @@ class Diagram:
             f'<rect x="{_n(x)}" y="{_n(y)}" width="{_n(w)}" height="{_n(h)}" rx="{rx}" '
             f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}"'
             + (f' stroke-dasharray="{dash}"' if dash else "") + "/>")
+
+    @staticmethod
+    def _short(s):
+        s = " ".join(str(s).split())
+        return 'texten "%s"' % (s if len(s) <= 60 else s[:57] + "…")
+
+    def _para(self, x, y, text, lines, lh, size, fill, width, weight=None, layer="front",
+              track=True):
+        """Ett stycke på flera rader (underrubrik, kommentar, källa) som går
+        att skriva om i appen: den bryter texten på nytt inom samma bredd."""
+        self._edit_n += 1
+        attrs = {"id": f"text-{self._edit_n}", "label": self._short(text), "text": text,
+                 "x": _n(x), "y": _n(y), "w": _n(width), "lh": _n(lh), "size": _n(size),
+                 "fill": fill, "weight": weight or "", "n": max(1, len(lines))}
+        self._out[layer].append('<g class="fc-para" ' + " ".join(
+            f'data-{k}="{_esc(v).replace(chr(10), "&#10;")}"' for k, v in attrs.items()) + ">")
+        self._group_depth += 1
+        for i, line in enumerate(lines):
+            self._text(x, y + i * lh, line, size, fill, weight=weight, layer=layer, track=track)
+        self._group_depth -= 1
+        self._out[layer].append("</g>")
+
+    def _edit_open(self, kind, id, label, x, y, w, h, title, body, c_title, c_body,
+                   title_size, body_size, layer="box"):
+        """Öppnar en grupp runt en ruta vars text går att ändra i appen.
+
+        Appen läser måtten och texten ur attributen och lägger ut texten på
+        nytt i samma ruta när användaren har skrivit om den. Rutan själv
+        (läge, storlek, färg) ändras aldrig där.
+        """
+        self._edit_n += 1
+        attrs = {"kind": kind, "id": id or f"ruta-{self._edit_n}", "label": label,
+                 "x": _n(x), "y": _n(y), "w": _n(w), "h": _n(h),
+                 "title": title or "", "body": body or "",
+                 "ct": c_title, "cb": c_body, "ts": _n(title_size), "bs": _n(body_size)}
+        self._out[layer].append('<g class="fc-box" ' + " ".join(
+            f'data-{k}="{_esc(v).replace(chr(10), "&#10;")}"' for k, v in attrs.items()) + ">")
+        self._group_depth += 1
+
+    def _edit_close(self, layer="box"):
+        self._group_depth -= 1
+        self._out[layer].append("</g>")
 
     def text(self, x, y, s, size=12, color=BODY, anchor="start", bold=False):
         """Fri text. color är en hexfärg eller ett palettnamn (då används accenten)."""
@@ -192,6 +242,8 @@ class Diagram:
             if tw(line, size, bold) > avail + 0.5:
                 self._problem("FEL", f'rutan "{id}": "{line}" är bredare än rutan. '
                                      f'Gör rutan bredare eller korta texten.')
+        self._edit_open("box", id, f'rutan "{id}"', x, y, w, h, title, body, c_title, c_body,
+                        title_size, body_size)
         self._rect(x, y, w, h, fill, stroke, dash="5 3" if color == "ghost" else None)
         cx, by = x + w / 2, y + (h - block) / 2
         for i, line in enumerate(t_lines):
@@ -203,6 +255,7 @@ class Diagram:
             else:
                 by += b_lh
             self._text(cx, by, line, body_size, c_body, "middle", layer="box", track=False)
+        self._edit_close()
         self.nodes[id] = (x, y, w, h, "box")
         self._bbox.append((x, y, x + w, y + h, f'rutan "{id}"'))
         self._free_bottom = max(self._free_bottom, y + h)
@@ -280,7 +333,7 @@ class Diagram:
 
         src, dst: 'id' (sidan väljs efter läget), 'id.right', 'id.left@345'
                   (absolut x eller y längs sidan) eller 'id.bottom%30' (procent).
-        n:        stegnummer som visas vid pilen och förklaras i notes().
+        n:        stegnummer som visas vid pilen (ordningen saker händer i).
         label:    kort text vid pilen (två–fem ord).
         both:     pilspets i båda ändar (utbyte åt båda håll).
         dashed:   streckad (manuellt steg, valfri väg, bara en länk).
@@ -376,25 +429,14 @@ class Diagram:
             self._free_bottom = max(self._free_bottom, bb[3])
         return aid
 
-    def notes(self, items, columns=2, y=None):
-        """Numrerad förklaring under kartan: [(nyckel, färg, text), ...]."""
-        y = self._cursor(18) if y is None else y
-        m, colw = self.m, (self.w - 2 * self.m) / columns
-        self._out["front"].append(f'<line x1="{m}" y1="{_n(y)}" x2="{self.w - m}" y2="{_n(y)}" '
-                                  f'stroke="{RULE}" stroke-width="1"/>')
-        per, bottom = math.ceil(len(items) / columns), y
-        for col in range(columns):
-            cy, x = y + 22, m + col * colw
-            for key, color, text in items[col * per:(col + 1) * per]:
-                self._text(x, cy, key, 12.5, PALETTE[color][4] if color != "neutral" else INK,
-                           weight=600)
-                for line in wrap(text, colw - 34 - 18, 12):
-                    self._text(x + 34, cy, line, 12, BODY)
-                    cy += 16
-                cy += 8
-            bottom = max(bottom, cy - 24 + 6)
-        self.y = bottom + 14
-        self._free_bottom = 0
+    def notes(self, items=None, columns=2, y=None):
+        """Ritar ingenting. Förr: en numrerad förklaring under kartan.
+
+        Bilden ska stå på egna ben: numren vid pilarna visar ordningen, och
+        vad varje steg innebär bestämmer läsaren själv. Metoden finns kvar
+        för att äldre skript ska gå att köra.
+        """
+        return None
 
     # ------------------------------------------------------------ stegflöde
 
@@ -427,6 +469,8 @@ class Diagram:
             for i, (t, b, block) in enumerate(laid):
                 num += 1
                 x = m + i * (box_w + gap)
+                self._edit_open("step", None, f'steg {num} under "{heading}"', x, top, box_w, h,
+                                row[i][0], row[i][1], c_title, c_body, 13.5, 11.5)
                 self._rect(x, top, box_w, h, fill, stroke)
                 by = top + (h - block) / 2 + 10
                 for line in t:
@@ -438,9 +482,11 @@ class Diagram:
                     self._text(x + box_w / 2, by, line, 11.5, c_body, "middle", layer="box",
                                track=False)
                     by += 15
+                self._edit_close()
                 self._out["front"].append(
                     f'<circle cx="{_n(x + 2)}" cy="{_n(top + 2)}" r="11" fill="{accent}"/>')
-                self._text(x + 2, top + 6.5, str(num), 12, "#FFFFFF", "middle", 600, track=False)
+                self._text(x + 2, top + 6.5, str(num), 12, "#FFFFFF", "middle", 600, track=False,
+                           edit=False)
                 self._bbox.append((x, top, x + box_w, top + h, f'steget "{title}"'))
                 if i:
                     self._draw_path([(x - gap + 3, top + h / 2), (x - 3, top + h / 2)], accent, 1.8)
@@ -453,7 +499,7 @@ class Diagram:
         bottom = top - 38
         if note:
             self._rect(m, bottom + 14, self.w - 2 * m, 26, BAND, rx=6, layer="back")
-            self._text(m + 12, bottom + 31.5, note, 12, BODY)
+            self._text(m + 12, bottom + 31.5, note, 12, BODY, maxw=self.w - 2 * m - 24)
             bottom += 40
         self.y = bottom + 29
 
@@ -464,10 +510,13 @@ class Diagram:
         self._free_bottom = 0
         lines = wrap(text, self.w - 2 * m - 32, 12)
         h = 42 + 17 * (len(lines) - 1) + 14
+        self._edit_open("callout", None, f'rutan "{title}"', m, y, self.w - 2 * m, h, title, text,
+                        c_title, c_body, 13, 12)
         self._rect(m, y, self.w - 2 * m, h, fill, stroke)
-        self._text(m + 16, y + 24, title, 13, c_title, weight=600)
+        self._text(m + 16, y + 24, title, 13, c_title, weight=600, layer="box")
         for i, line in enumerate(lines):
-            self._text(m + 16, y + 42 + i * 17, line, 12, c_body)
+            self._text(m + 16, y + 42 + i * 17, line, 12, c_body, layer="box")
+        self._edit_close()
         self._bbox.append((m, y, self.w - m, y + h, f'rutan "{title}"'))
         self.y = y + h + 24
 
@@ -542,32 +591,35 @@ class Diagram:
             verdict_h = 13 + ((18.5 + 17 * (len(comment) - 1)) if comment else 0)
             h = max(42 + 18 * (len(plan) - 1) + 13, pills_h + 14, verdict_h + 14,
                     20 * len(area) + 10)
-            for i, line in enumerate(area):
-                self._text(xs[0], top + 20 + i * 20, line, 14, INK, weight=600)
+            self._para(xs[0], top + 20, row["area"], area, 20, 14, INK, col1 - 14, weight=600)
+            c_plan = c_body if s_color == "neutral" else PALETTE[s_color][2]
+            self._edit_open("card", None, f'kortet på raden "{row["area"]}"', xs[1], top, card_w, h,
+                            "", row["plan"], c_plan, c_plan, 13.5, 13.5)
             self._rect(xs[1], top, card_w, h, fill, stroke)
-            self._text(xs[1] + 14, top + 21, s_label.upper(), 10, accent if s_color != "amber"
-                       else stroke, weight=600, spacing=0.5)
             for i, line in enumerate(plan):
-                self._text(xs[1] + 14, top + 42 + i * 18, line, 13.5, c_body if s_color == "neutral"
-                           else PALETTE[s_color][2])
+                self._text(xs[1] + 14, top + 42 + i * 18, line, 13.5, c_plan, layer="box")
+            self._edit_close()
+            self._text(xs[1] + 14, top + 21, s_label.upper(), 10, accent if s_color != "amber"
+                       else stroke, weight=600, spacing=0.5, maxw=card_w - 28)
             py0 = top + (h - pills_h) / 2
             for px, ln, pw, label, star in pills:
                 x, py = xs[2] + px, py0 + ln * 33
                 if star:
                     self._rect(x, py, pw, 26, PALETTE["red"][0], PALETTE["red"][1], rx=13, sw=1.4)
                     self._star(x + 15, py + 13.4, 5.4, PALETTE["red"][1])
-                    self._text(x + 25, py + 17.5, label, 12.5, PALETTE["red"][2], weight=600)
+                    self._text(x + 25, py + 17.5, label, 12.5, PALETTE["red"][2], weight=600,
+                               maxw=pw - 36)
                 else:
                     self._rect(x, py, pw, 26, BAND, PILL_STROKE, rx=13)
-                    self._text(x + 11, py + 17.5, label, 12.5, BODY)
+                    self._text(x + 11, py + 17.5, label, 12.5, BODY, maxw=pw - 22)
             v_color, v_label = row["verdict"]
             vc = PALETTE[v_color][4]
             vy = top + (h - verdict_h - 3) / 2 + 10
             self._out["front"].append(
                 f'<circle cx="{_n(xs[3] + 6)}" cy="{_n(vy - 4.5)}" r="5.5" fill="{vc}"/>')
             self._text(xs[3] + 18, vy, v_label, 13, vc, weight=600)
-            for i, line in enumerate(comment):
-                self._text(xs[3], vy + 18.5 + i * 17, line, 12.5, BODY)
+            if comment:
+                self._para(xs[3], vy + 18.5, row["comment"], comment, 17, 12.5, BODY, verdict_w)
             sep = top + h + 11
             self._out["front"].append(f'<line x1="{m}" y1="{_n(sep)}" x2="{self.w - m}" '
                                       f'y2="{_n(sep)}" stroke="{RULE_SOFT}" stroke-width="1"/>')
@@ -578,10 +630,9 @@ class Diagram:
         """Källa och datum, längst ned."""
         y = self._cursor(24) + 22
         self._free_bottom = 0
-        for line in wrap(text, self.w - 2 * self.m, 11.5):
-            self._text(self.m, y, line, 11.5, FAINT)
-            y += 16
-        self.y = y + 4
+        lines = wrap(text, self.w - 2 * self.m, 11.5)
+        self._para(self.m, y, text, lines, 16, 11.5, FAINT, self.w - 2 * self.m)
+        self.y = y + 16 * len(lines) + 4
 
     # ------------------------------------------------------ kontroll, spara
 
@@ -690,7 +741,7 @@ class Diagram:
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
                 f'viewBox="0 0 {self.w} {self.h}" role="img" font-family=\'{FONT}\'>'
                 f"<title>{_esc(self.title)}</title><desc>{_esc(self.desc)}</desc>\n"
-                f'<rect x="0" y="0" width="{self.w}" height="{self.h}" fill="#FFFFFF"/>\n'
+                f'<rect class="fc-bg" x="0" y="0" width="{self.w}" height="{self.h}" fill="#FFFFFF"/>\n'
                 f"{body}\n</svg>\n")
 
     def save(self, path, png=True, scale=2, strict=False):
