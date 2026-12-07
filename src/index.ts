@@ -624,8 +624,29 @@ async function callTool(env: Env, url: URL, user: User, name: string, args: Reco
   }
 }
 
+/** What each tool does, as MCP clients read it to decide when to ask the
+ *  person first (Claude, Codex, Copilot). Vesence uses manifest.json. */
+const ANNOTATIONS: Record<string, Record<string, unknown>> = {
+  show_diagram: { title: "Visa en bild", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  draw_diagram: { title: "Rita och visa en bild", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  list_diagrams: { title: "Lista bilderna", readOnlyHint: true, openWorldHint: false },
+  get_diagram: { title: "Hämta en bild", readOnlyHint: true, openWorldHint: false },
+  delete_diagram: { title: "Ta bort en bild", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+};
+
 /** draw_diagram needs the sandbox, which only standalone mode has. */
-const toolsOf = (env: Env) => (env.LOADER ? TOOLS : TOOLS.filter((t) => t.name !== "draw_diagram"));
+const toolsOf = (env: Env) =>
+  TOOLS.filter((t) => env.LOADER || t.name !== "draw_diagram").map((t) => ({ ...t, annotations: ANNOTATIONS[t.name] }));
+
+/** Told to every MCP client when it connects (standalone mode), so that an
+ *  assistant without the flodesschema skill still knows the routine. */
+const INSTRUCTIONS = [
+  "Flödesschema visar flödesscheman, systemkartor, stegflöden och beslutskartor i ett fönster bredvid chatten.",
+  "Rita med draw_diagram: skicka ett Python-skript som använder flowchart.py (from flowchart import Diagram ... d.save(\"namn.svg\")).",
+  "Finns FEL i kontrollen visas bilden inte: rätta och rita igen. show: false kör bara kontrollen.",
+  "Ska en bild ändras: hämta den först med get_diagram, utgå från dess skript och för in texterna användaren själv har skrivit om, ordagrant. Rita sedan igen med samma name.",
+  "Ta bara bort bilder när användaren ber om det. Har användaren skillen flodesschema, följ den: den beskriver stilen och arbetsgången.",
+].join(" ");
 
 async function mcp(request: Request, env: Env, url: URL, user: User): Promise<Response> {
   if (request.method !== "POST") return new Response(null, { status: 405 });
@@ -641,7 +662,8 @@ async function mcp(request: Request, env: Env, url: URL, user: User): Promise<Re
       return reply({
         protocolVersion: "2025-06-18",
         capabilities: { tools: {} },
-        serverInfo: { name: "flodesschema", version: "1.0.0" },
+        serverInfo: { name: "flodesschema", title: "Flödesschema", version: "1.0.0" },
+        ...(env.LOADER ? { instructions: INSTRUCTIONS } : {}),
       });
     case "ping":
       return reply({});

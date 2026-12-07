@@ -117,4 +117,33 @@ npm run dev:standalone      # i en annan: http://localhost:8787
    npx wrangler kv namespace create OAUTH_KV
    ```
 
-MCP-serverns adress är `<APP_URL>/mcp`. Hur den läggs till i Claude, Codex och Microsoft 365 Copilot beskrivs när de stegen är klara.
+MCP-serverns adress är `<APP_URL>/mcp`.
+
+### Ansluta Claude och Codex
+
+Varje assistent behöver två saker: **appens verktyg** (MCP-servern) och **skillen** (mappen `flodesschema/`, som beskriver stilen och arbetsgången). Första gången assistenten använder verktygen frågar appen om den får det, och du loggar in med ditt Microsoft-konto. Öppna appen, `<APP_URL>`, i webbläsaren bredvid chatten så ser du bilderna direkt.
+
+**Claude Code**
+
+```
+claude mcp add --transport http flodesschema <APP_URL>/mcp
+```
+
+Skriv sedan `/mcp` i Claude Code och välj Flödesschema för att logga in. Kopiera mappen `flodesschema/` till `~/.claude/skills/flodesschema/`.
+
+**claude.ai och Claude Desktop**
+
+Lägg till appen under *Connectors* i inställningarna (*Add custom connector*) med adressen `<APP_URL>/mcp`. I Team och Enterprise lägger en ägare till den för hela organisationen. Ladda upp skillen som en zip av mappen `flodesschema` under *Skills* i inställningarna. Claude ansluter från Anthropics moln, så det här fungerar bara när appen är publicerad, inte mot `localhost`.
+
+**Codex**
+
+Lägg till i `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.flodesschema]
+url = "<APP_URL>/mcp"
+```
+
+Logga in med `codex mcp login flodesschema`. Kopiera mappen `flodesschema/` till `~/.agents/skills/flodesschema/` (äldre versioner av Codex läser `~/.codex/skills/`).
+
+**Utan Python** ritar assistenten ändå: skillen säger åt den att låta appen köra skriptet (`draw_diagram`). Med Python kör den skriptet själv först och tittar på bilden innan den visas.

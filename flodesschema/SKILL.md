@@ -42,12 +42,12 @@ Varje exempel har en färdig bild bredvid sig (`exempel/*.png`). Titta på bilde
 
 4. **Kör skriptet** (`python3 skript.py`; på Windows `python` eller `py -3`). `save()` skriver SVG och PNG och skriver ut en kontroll. Rätta varje rad som börjar med `FEL` och kör om. `VARNING` rättar du om det går utan att bilden blir sämre.
 5. **Titta på PNG-filen** med Read. Kontrollen räknar på uppskattade textbredder och ser inte allt. Gå igenom listan under "Granska bilden". Rätta och kör om tills bilden är ren. Lämna aldrig över en bild du inte har tittat på.
-6. **Visa bilden i appen** när den är granskad och ren: `python3 <den här mappen>/visa.py utmapp/1-namn.svg --skript skript.py`. Användaren ser den i samma ögonblick. Se "Appen Flödesschema" nedan.
-7. **Lämna över.** Svara kort: vad bilden visar, bildens länk ur svaret från `visa.py`, och vilka uppgifter som var osäkra eller antagna. Appen sparar bilden och skriptet. Vill användaren också ha filer (i en mapp, till ett dokument), lägg SVG, PNG och skript där. Flera bilder numreras i läsordning: `1-beslutskarta`, `2-dataflode-oversikt`.
+6. **Visa bilden i appen** när den är granskad och ren: `python3 <den här mappen>/visa.py utmapp/1-namn.svg --skript skript.py`. Användaren ser den i samma ögonblick. Se "Appen Flödesschema" nedan; utanför Vesence visar du den med verktyget `draw_diagram` i stället (se "Utanför Vesence").
+7. **Lämna över.** Svara kort: vad bilden visar, bildens länk ur svaret när du visade den, och vilka uppgifter som var osäkra eller antagna. Appen sparar bilden och skriptet. Vill användaren också ha filer (i en mapp, till ett dokument), lägg SVG, PNG och skript där. Flera bilder numreras i läsordning: `1-beslutskarta`, `2-dataflode-oversikt`.
 
 ## Appen Flödesschema
 
-Appen är ritytan bredvid chatten. Den sparar varje bild under ett kort namn, med skriptet som ritade den och alla tidigare versioner, och byter till en ny bild så fort den kommer. Du når den med `visa.py` i den här mappen och med `mcp flodesschema`.
+Appen är ritytan bredvid chatten. Den sparar varje bild under ett kort namn, med skriptet som ritade den och alla tidigare versioner, och byter till en ny bild så fort den kommer. I Vesence når du den med `visa.py` i den här mappen och med `mcp flodesschema`; annars med appens verktyg (se "Utanför Vesence" nedan).
 
 - **Visa en bild**: `python3 <den här mappen>/visa.py utmapp/1-namn.svg --skript skript.py [--notis "Vad som är nytt"]`. Namnet blir filnamnet utan ändelse (`--namn` anger ett annat), rubriken tas ur bilden. Visa aldrig en bild som har `FEL` i kontrollen eller som du inte har tittat på.
 - **Är appen öppen?** Svaret från `visa.py` säger det. Är den inte öppen, öppna bilden bredvid chatten med `desktop open <länken ur svaret>`. Är den öppen behöver du inte göra något: bilden visas redan.
@@ -55,7 +55,18 @@ Appen är ritytan bredvid chatten. Den sparar varje bild under ett kort namn, me
 - **Flera bilder**: visa dem i läsordning. Appen visar den som kom sist, så visa den viktigaste sist.
 - **Ta inte bort** bilder om användaren inte ber om det (`mcp flodesschema delete_diagram` kräver deras godkännande).
 - **Arbetsmapp**: skriv skript och bilder i en egen mapp på datorn, till exempel `~/flodesschema/<projekt>/`. Skillens egen mapp går inte att skriva i.
-- **Finns inte appen** (`visa.py` säger att `mcp` eller `flodesschema` saknas): lämna över SVG och PNG som filer i stället och säg det.
+- **Finns inte appen** (du har varken appens verktyg, se nedan, eller kommandot `mcp flodesschema`, och `visa.py` säger att det saknas): lämna över SVG och PNG som filer i stället och säg det.
+
+### Utanför Vesence (Claude, Codex och andra)
+
+Har du appens verktyg direkt, `draw_diagram`, `show_diagram`, `list_diagrams`, `get_diagram` och `delete_diagram` (från MCP-servern Flödesschema), når du appen med dem i stället för med `visa.py` och `mcp flodesschema`. Allt annat i den här skillen gäller som det står.
+
+- **Visa en bild** med `draw_diagram`: skicka `name` (filnamnet utan ändelse), hela skriptet som `source` och en `note` om vad som är nytt. Appen kör skriptet med samma `flowchart.py` och ritar exakt samma bild som du fick på datorn. Skicka inte SVG:n med `show_diagram`: skriptet är mycket kortare.
+- **Kan du köra Python**: kör skriptet på datorn först och granska PNG:n som vanligt (steg 4 och 5), och visa sedan med `draw_diagram`.
+- **Kan du inte köra Python**: anropa `draw_diagram` med `show: false`. Då körs bara kontrollen, och svaret ger `FEL` och `VARNING` som när du kör skriptet själv. Rätta tills det är utan `FEL` och anropa sedan utan `show: false`. Du kan inte se bilden, så var extra noga med måtten och säg det när du lämnar över.
+- **Ändra en bild som finns**: `get_diagram` med bildens `name` ger skriptet och texterna användaren har skrivit om. `list_diagrams` listar bilderna.
+- **Är appen öppen?** Svaret från `draw_diagram` säger det. Är den inte öppen, ge användaren länken ur svaret: den öppnas i webbläsaren.
+- **Ta inte bort** bilder om användaren inte ber om det, och fråga först.
 
 ## Innehållet
 
